@@ -1,0 +1,17 @@
+[project]
+name = "erdos-1066-experiments"
+version = "0.1.0"
+description = "Computational experiments and independent geometric/MIS verifiers for Erdős Problem #1066"
+requires-python = ">=3.11"
+dependencies = [
+    "ortools>=9.11",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "networkx>=3.4",
+    "sympy>=1.13",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
