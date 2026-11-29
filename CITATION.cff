@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Project 1066: Research on Erdős Problem #1066"
+message: "If you use this software or formalization, please cite it as below."
+type: software
+authors:
+  - family-names: Jeong
+    given-names: Mingyu
+    orcid: "https://orcid.org/0009-0004-7781-2004"
+repository-code: "https://github.com/rathmango/erdos-1066"
+abstract: >-
+  Computational search and Lean 4 formal verification for Erdős Problem #1066
+  (minimum independence ratio of unit-distance / penny graphs in R^2).
+keywords:
+  - erdos-problems
+  - penny-graphs
+  - unit-distance-graphs
+  - independence-number
+  - lean4
