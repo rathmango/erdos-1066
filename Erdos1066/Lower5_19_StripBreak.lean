@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_OuterStrip
-import Erdos1066.Lower5_19_Cert
+module
+
+public import Erdos1066.Lower5_19_OuterStrip
+public import Erdos1066.Lower5_19_Cert
+
+@[expose] public section
 
 /-!
 # Pillar II (Part 1): Rigid Frame Transfer, Base Strip Separations, Second-Layer Neighbors & Unique Break (Lemmas A.7–A.12)
@@ -398,7 +402,7 @@ noncomputable def phiCum (j : Nat) : ℝ :=
 
 lemma pPt_eq {k : Int} (hk1 : -1 ≤ k) (hk2 : k ≤ 8) :
     pPt A k = A.p ⟨(k + 1).toNat, by omega⟩ := by
-  unfold pPt; rw [dif_pos ⟨by omega, by omega⟩]
+  unfold pPt; rw [dite_eq_left ⟨by omega, by omega⟩]
 
 lemma pPt_nat {j : Nat} (hj : j ≤ 8) :
     pPt A ((j : Int)) = A.p ⟨j + 1, by omega⟩ := by
@@ -415,17 +419,17 @@ lemma pPt_mem {k : Int} (hk1 : -1 ≤ k) (hk2 : k ≤ 8) : pPt A k ∈ M.X := by
   rw [pPt_eq A hk1 hk2]; exact A.p_mem _
 
 lemma qPt_eq {j : Nat} (hj : j ≤ 7) : qPt A j = A.q ⟨j, by omega⟩ := by
-  unfold qPt; rw [dif_pos (by omega)]
+  unfold qPt; rw [dite_eq_left (by omega)]
 
 lemma qPt_mem {j : Nat} (hj : j ≤ 7) : qPt A j ∈ M.X := by
   rw [qPt_eq A hj]; exact A.q_mem _
 
 lemma eVec_eq {j : Nat} (hj : j ≤ 7) : eVec A j = A.e ⟨j, by omega⟩ := by
-  unfold eVec; rw [dif_pos (by omega)]
+  unfold eVec; rw [dite_eq_left (by omega)]
 
 lemma tau1_eq {i : Nat} (hi1 : 1 ≤ i) (hi7 : i ≤ 7) :
     tau1 A i = A.tau ⟨i - 1, by omega⟩ := by
-  unfold tau1; rw [dif_pos ⟨hi1, hi7⟩]
+  unfold tau1; rw [dite_eq_left ⟨hi1, hi7⟩]
 
 lemma tau1_nonneg (i : Nat) : 0 ≤ tau1 A i := by
   unfold tau1; split_ifs with h
@@ -2849,10 +2853,10 @@ def sPt (i : Nat) : Plane :=
   if h : 1 ≤ i ∧ i ≤ 5 then B.sFin ⟨i - 1, by omega⟩ else B.sFin 0
 
 lemma rPt_eq {i : Nat} (h1 : 1 ≤ i) (h5 : i ≤ 5) :
-    B.rPt i = B.rFin ⟨i - 1, by omega⟩ := by unfold rPt; rw [dif_pos ⟨h1, h5⟩]
+    B.rPt i = B.rFin ⟨i - 1, by omega⟩ := by unfold rPt; rw [dite_eq_left ⟨h1, h5⟩]
 
 lemma sPt_eq {i : Nat} (h1 : 1 ≤ i) (h5 : i ≤ 5) :
-    B.sPt i = B.sFin ⟨i - 1, by omega⟩ := by unfold sPt; rw [dif_pos ⟨h1, h5⟩]
+    B.sPt i = B.sFin ⟨i - 1, by omega⟩ := by unfold sPt; rw [dite_eq_left ⟨h1, h5⟩]
 
 lemma rPt_mem_outNbs {i : Nat} (h1 : 1 ≤ i) (h5 : i ≤ 5) : B.rPt i ∈ outNbs B.A i := by
   rw [B.rPt_eq h1 h5]
@@ -3034,13 +3038,13 @@ private lemma baseSepPQT_comm (z : Nat) (a b : VId) :
       dsimp only
       by_cases h1 : (decide (ta > tb) || (ta == tb && decide (ia > ib))) = true
       · by_cases h2 : (decide (tb > ta) || (tb == ta && decide (ib > ia))) = true
-        · rw [if_pos h1, if_pos h2]
+        · rw [ite_eq_left h1, ite_eq_left h2]
           simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h1 h2
           exfalso; omega
-        · rw [if_pos h1, if_neg h2]
+        · rw [ite_eq_left h1, ite_eq_right h2]
       · by_cases h2 : (decide (tb > ta) || (tb == ta && decide (ib > ia))) = true
-        · rw [if_neg h1, if_pos h2]
-        · rw [if_neg h1, if_neg h2]
+        · rw [ite_eq_right h1, ite_eq_left h2]
+        · rw [ite_eq_right h1, ite_eq_right h2]
           simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, not_or, not_and] at h1 h2
           have ht : ta = tb := by omega
           have hi : ia = ib := by omega
@@ -3067,7 +3071,7 @@ private lemma baseSepPQT_ordered {u1 u2 : VId} {x1 x2 : Plane}
       · cases Option.some.inj h1; cases Option.some.inj h2
         simp only [baseSepPQT_rank, decide_eq_true_eq, Bool.or_eq_true, Bool.and_eq_true,
           beq_self_eq_true, true_and] at hs
-        rw [if_neg (by omega)] at hs
+        rw [ite_eq_right (by omega)] at hs
         unfold baseSepPQT_ordered_pair at hs
         by_cases him : i = -1
         · subst him
@@ -3246,7 +3250,7 @@ noncomputable def toStripGeoContext : StripGeoContext M where
   z := fun i => z0 B.zMask (i.val + 1)
   z_spec := fun i => by
     have h := B.z0_iff (i.val + 1) (by omega) (by omega)
-    rw [h]; unfold StripBreak.tau1; rw [dif_pos ⟨by omega, by omega⟩]
+    rw [h]; unfold StripBreak.tau1; rw [dite_eq_left ⟨by omega, by omega⟩]
     simp only [Nat.add_sub_cancel]
 
 end StripBreakData

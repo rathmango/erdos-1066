@@ -1,0 +1,209 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A Self-Contained ceil(5n/19) Lower Bound for the Independence Number of Penny Graphs (Erdős Problem #1066)"
+  description: >-
+    Unconditional, end-to-end Lean 4 formalization of g(n) >= ceil(5n/19) for Erdős Problem #1066:
+    every finite set of n points in R^2 with pairwise Euclidean distances >= 1 has a unit-distance
+    (penny) graph independent set of size at least ceil(5n/19). Proved directly on Erdos1066.g
+    and Erdos1066.UnitDistancePlaneGraph (matching DeepMind's FormalConjectures/ErdosProblems/1066.lean)
+    via pure-Euclidean polygonal Jordan topology, outer-boundary defect-curvature and single-break
+    strip reduction, analytic Class I boundary caps, pure-kernel integer-scaled interval certificates
+    for compact Class II rigid h=2 configurations in Q(sqrt(3), sqrt(11)), multi-round geometric
+    invariant preservation, and pure-kernel decide verification of the exhaustive 912-leaf case tree.
+    Zero sorry, zero native_decide, standard Lean kernel axioms only.
+  authors:
+    - "Mingyu Jeong"
+  responsible_maintainers:
+    - "Mingyu Jeong"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.MG"
+  msc2020:
+    - "52C10"
+    - "05C69"
+    - "05C10"
+    - "68V20"
+
+sources:
+  - title: "A Self-Contained ceil(5n/19) Lower Bound for the Independence Number of Penny Graphs, with Lean 4 Verification and a Sharpness Barrier"
+    authors:
+      - "Mingyu Jeong"
+    type: "original-proof"
+    location: "https://github.com/rathmango/erdos-1066/blob/main/paper/main.tex"
+    relationship: "other"
+    note: >-
+      Original proof and simultaneous end-to-end Lean 4 formalization first presented in this
+      repository (self-contained manuscript in paper/main.tex and docs/PROOF_5_19.md, alongside
+      independent Python 50-digit mpmath.iv interval certification and standalone certificate replay).
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Erdős Problem #1066"
+    authors:
+      - "Paul Erdős"
+    contributors:
+      - name: "Thomas F. Bloom"
+        role: "problem-list curator"
+    id: "https://www.erdosproblems.com/1066"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/1066"
+    relationship: "background"
+    note: "Problem statement and literature history for g(n) on unit-distance / penny graphs."
+  - title: "Increasing the minimum distance of a set of points"
+    authors:
+      - "Richard Pollack"
+    id: "10.1016/0097-3165(85)90106-2"
+    type: "paper"
+    location: "Journal of Combinatorial Theory, Series A 40 (1985), 450"
+    relationship: "background"
+    note: "Established the n/4 lower bound for penny graphs."
+  - title: "On the independence number of minimum distance graphs"
+    authors:
+      - "György Csizmadia"
+    id: "10.1007/PL00009381"
+    type: "paper"
+    location: "Discrete & Computational Geometry 20 (1998), 179-187"
+    relationship: "background"
+    note: "Improved the lower bound to 9n/35 via outer-boundary curvature analysis."
+  - title: "Independence numbers of planar contact graphs"
+    authors:
+      - "Konrad J. Swanepoel"
+    id: "10.1007/s00454-002-2897-y"
+    type: "paper"
+    location: "Discrete & Computational Geometry 28 (2002), 649-670"
+    relationship: "background"
+    note: "Improved the lower bound to 8n/31 via boundary-strip reduction."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1066.lean"
+    relationship: "adapts"
+    note: >-
+      Reuses the exact core definitions Plane (= EuclideanSpace R (Fin 2)),
+      UnitDistancePlaneGraph, and g from FormalConjectures/ErdosProblems/1066.lean
+      so the proved theorem Erdos1066.lower_5_19 directly matches the benchmark formalization.
+
+status:
+  scope: >-
+    Complete unconditional end-to-end proof of g(n) >= ceil(5n/19) for all n : Nat
+    (Erdos1066.lower_5_19, lower_5_19_mul, lower_5_19_real) directly on Erdos1066.g and
+    Erdos1066.UnitDistancePlaneGraph. Every component — polygonal Jordan parity, simple polygon
+    angle sum, outer-face boundary cycle, Lemma A.1-A.12 strip reduction, Class I analytic caps
+    and separations, pure-kernel integer-scaled interval arithmetic for all Class II rigid h=2
+    certificates (Certs 1-10 and 12), multi-round geometric invariant preservation, and the
+    exhaustive 912-leaf / 256-step certificate — is checked inside Lean 4's kernel. No external
+    axioms, no unformalized hypotheses, and no weakening of the target theorem. The repository
+    also contains companion end-to-end proofs of Pollack's n/4 bound, Pfender's G11, the 6/19
+    and Pach-Toth 5/16 upper bounds, and rhombus-ring impossibilities, which are not part of the
+    Palomar Challenge comparison surface (which targets solely the 5/19 lower bound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "Erdos1066.lower_5_19"
+      file: "Erdos1066/Lower5_19_Main.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Erdos1066.lower_5_19_mul"
+      file: "Erdos1066/Lower5_19_Main.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Erdos1066.lower_5_19_real"
+      file: "Erdos1066/Lower5_19_Main.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: "Human research direction, mathematical problem framing, release curation, and verification governance."
+      cost:
+        wall_time: "multi-week iterative research campaign"
+        spend_usd: "not tracked"
+        hardware: "local macOS workstation"
+      prompting_notes: "n/a"
+    - method: "agent"
+      models:
+        - "Gemini (Antigravity lead researcher and abduction debate partner)"
+        - "Claude Opus (independent adversarial numerical and formalization verifier)"
+      framework: "Antigravity + Orca multi-agent orchestration"
+      tool_setup: >-
+        Structured abduction-first research protocol (AGENTS.md) pairing a lead coding/proof agent,
+        a separate abduction debate session, and an independent adversarial verification session
+        running isolated lake builds, #print axioms checks, leanchecker replays, and 50-digit
+        mpmath.iv cross-checks.
+      cost:
+        wall_time: "iterative multi-cycle development and auditing"
+        spend_usd: "subscription-based"
+        hardware: "local Apple Silicon macOS workstation + cloud model APIs"
+      prompting_notes: "All formal proofs checked mechanically by Lean 4's kernel and independently audited across Gates 5b, 6, 7b, 8A, 8B, 8C, and 9 (logs under docs/debates/ and docs/verifications/)."
+  spend_usd: "subscription-based"
+  notes: >-
+    Human-directed, AI-assisted mathematical discovery and end-to-end Lean 4 formalization.
+    Every mathematical lemma, interval certificate, and Lean 4 module was verified both by Lean's
+    kernel (zero sorry, zero native_decide, standard axioms only) and by independent Python
+    dual-engine verification (50-digit mpmath.iv and stdlib certificate verifier).
+
+fidelity:
+  divergences: >-
+    None for the headline theorem. Erdos1066.Plane, Erdos1066.UnitDistancePlaneGraph, and
+    Erdos1066.g match DeepMind's FormalConjectures/ErdosProblems/1066.lean definitionally.
+    Internally, pure-kernel decide checks in Lower5_19_Cert, Lower5_19_Intervals, and
+    Lower5_19_Main use elevated maxHeartbeats/maxRecDepth resource limits (up to 4,000,000 /
+    16,384), which affect only elaboration budget and do not widen the trusted kernel base.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent adversarial verification via Claude Opus (Gates 5b-9; logs in docs/verifications/)"
+  notes: >-
+    End-to-end independent adversarial audits (docs/verifications/CYCLE8C_GATE8C_OPUS_AUDIT.md
+    and docs/verifications/GATE9_V51_PALOMAR_OPUS_AUDIT.md) verified clean isolated lake build
+    (0 errors; only the 3 deliberate Challenge.lean sorry warnings), exhaustive #print axioms
+    checks, leanchecker replays across all 26 non-empty modules, full lake comparator acceptance
+    by both Lean's default kernel and the independent external NanoDa kernel (exit 0), exact
+    statement identity against DeepMind's 1066.lean, and concrete instantiations. Not yet human
+    journal peer-reviewed.
+
+alignment:
+  namespace: "Erdos1066"
+  statements:
+    - source: "Theorem 1.1 (paper/main.tex, docs/PROOF_5_19.md): g(n) >= ceil(5n/19) for all n >= 0"
+      lean: "Erdos1066.lower_5_19"
+      module: "Erdos1066.Lower5_19_Main"
+      status: "proved"
+      note: "Exact natural-number ceiling form (5 * n + 18) / 19 <= g n."
+    - source: "Theorem 1.1 (multiplicative form): 5n <= 19 g(n)"
+      lean: "Erdos1066.lower_5_19_mul"
+      module: "Erdos1066.Lower5_19_Main"
+      status: "proved"
+      note: "Direct integer equivalence of ceil(5n/19) <= g(n)."
+    - source: "Theorem 1.1 (real-valued form): (5/19) n <= g(n)"
+      lean: "Erdos1066.lower_5_19_real"
+      module: "Erdos1066.Lower5_19_Main"
+      status: "proved"
+      note: "Matches the real-inequality style of FormalConjectures/ErdosProblems/1066.lean."
+
+acknowledgements: >-
+  Mathlib4 contributors, Lean FRO, Google DeepMind Formal Conjectures (for the benchmark
+  definitions in 1066.lean), and Thomas Bloom's erdosproblems.com database.

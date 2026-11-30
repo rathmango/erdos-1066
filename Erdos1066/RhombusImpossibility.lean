@@ -1,4 +1,8 @@
-import Erdos1066.Pollack
+module
+
+public import Erdos1066.Pollack
+
+@[expose] public section
 
 /-!
 # Impossibility of Closed Rhombus Chains `R₇, R₁₀, R₁₃, R₁₆` as Penny Subgraphs

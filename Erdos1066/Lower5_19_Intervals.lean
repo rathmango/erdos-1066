@@ -1,6 +1,10 @@
-import Erdos1066.Lower5_19_CirclePack
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Erdos1066.Lower5_19_CirclePack
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Real.Pi.Bounds
+
+@[expose] public section
 
 /-!
 # Pure-Kernel Integer-Scaled Interval Arithmetic Certification of Class II Lemmas (Certs 1–10 & 12)

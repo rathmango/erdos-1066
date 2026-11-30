@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_OuterFace
-import Erdos1066.Lower5_19_Analytic
+module
+
+public import Erdos1066.Lower5_19_OuterFace
+public import Erdos1066.Lower5_19_Analytic
+
+@[expose] public section
 
 /-!
 # Minimal `5/19`-Counterexample, 2-Connectivity, Defect-Curvature Inequality, and `AnchoredStrip7`
@@ -955,7 +959,7 @@ private lemma outer_vertex_angle_with_flank_excess {X : Finset Plane}
       alphaOut X C i ≤ ccwAngle (dirVec v vn) (dirVec v z) := by
     have h1 : firstOutNb X C i = Classical.choose (Finset.exists_min_image M
         (fun z => ccwAngle (dirVec v vn) (dirVec v z)) hM_ne) := by
-      unfold firstOutNb; exact dif_pos hM_ne
+      unfold firstOutNb; exact dite_eq_left hM_ne
     have hsp := Classical.choose_spec (Finset.exists_min_image M
       (fun z => ccwAngle (dirVec v vn) (dirVec v z)) hM_ne)
     exact ⟨h1 ▸ hsp.1, fun z hz => by unfold alphaOut; rw [h1]; exact hsp.2 z hz⟩
@@ -963,7 +967,7 @@ private lemma outer_vertex_angle_with_flank_excess {X : Finset Plane}
       betaIn X C i ≤ ccwAngle (dirVec v z) (dirVec v vp) := by
     have h1 : firstInNb X C i = Classical.choose (Finset.exists_min_image M
         (fun z => ccwAngle (dirVec v z) (dirVec v vp)) hM_ne) := by
-      unfold firstInNb; exact dif_pos hM_ne
+      unfold firstInNb; exact dite_eq_left hM_ne
     have hsp := Classical.choose_spec (Finset.exists_min_image M
       (fun z => ccwAngle (dirVec v z) (dirVec v vp)) hM_ne)
     exact ⟨h1 ▸ hsp.1, fun z hz => by unfold betaIn; rw [h1]; exact hsp.2 z hz⟩
@@ -1077,7 +1081,7 @@ theorem outer_defect_curvature {X : Finset Plane}
     have hrew : ∑ i ∈ U, cred i = ∑ S ∈ R, ∑ i ∈ S, (C.poly.polyAngle i - Real.pi) := by
       rw [Finset.sum_biUnion hR_disj]
       refine Finset.sum_congr rfl fun S hSR => Finset.sum_congr rfl fun i hiS => ?_
-      dsimp only [cred]; rw [if_pos (Finset.mem_biUnion.mpr ⟨S, hSR, hiS⟩)]
+      dsimp only [cred]; rw [ite_eq_left (Finset.mem_biUnion.mpr ⟨S, hSR, hiS⟩)]
     rw [hrew]
     calc (R.card : ℝ) * (Real.pi / 3)
         = ∑ _S ∈ R, (Real.pi / 3) := by rw [Finset.sum_const, nsmul_eq_mul]
@@ -1091,7 +1095,7 @@ theorem outer_defect_curvature {X : Finset Plane}
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i hi => ?_
       have hnot : i ∉ U := Finset.mem_compl.mp hi
-      dsimp only [cred]; rw [if_neg hnot]
+      dsimp only [cred]; rw [ite_eq_right hnot]
     rw [hsplit]
     have hB_sub_Uc : Bset ⊆ Uᶜ := by
       intro i hiB; rw [Finset.mem_compl]; intro hiU
@@ -1369,7 +1373,7 @@ private lemma no_short_even_deg3_interval (M : MinimalCounterexample) (C : Outer
   set k := r + 1
   let vidx : ℕ → Plane := fun i => if h : 2 * i < m then C.poly.v ⟨2 * i, h⟩ else C.poly.v ⟨0, by omega⟩
   set S : Finset Plane := (Finset.range k).image vidx
-  have hvidx_eq : ∀ i, (hi : i < k) → vidx i = C.poly.v ⟨2 * i, by omega⟩ := fun i hi => dif_pos (by omega)
+  have hvidx_eq : ∀ i, (hi : i < k) → vidx i = C.poly.v ⟨2 * i, by omega⟩ := fun i hi => dite_eq_left (by omega)
   have hinj : Set.InjOn vidx (Finset.range k : Set ℕ) := by
     intro a ha b hb heq
     have ha' : a < k := Finset.mem_range.mp ha
@@ -1398,7 +1402,7 @@ private lemma no_short_even_deg3_interval (M : MinimalCounterexample) (C : Outer
           rw [Finset.filter_eq_empty_iff]
           intro j hj; rcases Finset.mem_Ioo.mp hj with ⟨h1, h2⟩
           have hjm : j < m := by omega
-          rw [dif_pos hjm]; have := hmid_ge4 j (by omega) (by omega); omega
+          rw [dite_eq_left hjm]; have := hmid_ge4 j (by omega) (by omega); omega
         rw [hemp]; simp
     rw [hvidx_eq a ha', hvidx_eq b hb']
     rcases lt_or_gt_of_ne hab with hlt | hgt
@@ -1417,7 +1421,7 @@ private lemma no_short_even_deg3_interval (M : MinimalCounterexample) (C : Outer
     have h1 : 2 * i + 1 < m := by omega
     have h2 : 2 * i < m := by omega
     have h3 : 2 * (i + 1) < m := by omega
-    dsimp only [sh]; rw [dif_pos h1, Finset.singleton_subset_iff, Finset.mem_inter,
+    dsimp only [sh]; rw [dite_eq_left h1, Finset.singleton_subset_iff, Finset.mem_inter,
       hvidx_eq i (by omega), hvidx_eq (i + 1) (by omega)]
     have hn1 : C.poly.next ⟨2 * i, h2⟩ = ⟨2 * i + 1, h1⟩ := by
       ext; simp only [SimplePoly.next]; exact Nat.mod_eq_of_lt (by omega)
@@ -1430,7 +1434,7 @@ private lemma no_short_even_deg3_interval (M : MinimalCounterexample) (C : Outer
     have hcongr : ∑ i ∈ Finset.range (k - 1), (sh i).card = ∑ _i ∈ Finset.range (k - 1), 1 := by
       refine Finset.sum_congr rfl fun i hi => ?_
       have hi' : i < k - 1 := Finset.mem_range.mp hi
-      dsimp only [sh]; rw [dif_pos (show 2 * i + 1 < m by omega), Finset.card_singleton]
+      dsimp only [sh]; rw [dite_eq_left (show 2 * i + 1 < m by omega), Finset.card_singleton]
     rw [hcongr, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]; omega
   have hdeg_sum : ∑ i ∈ Finset.range k, (unitNbs M.X (vidx i)).card = 4 * k - 2 := by
     rw [show k = r + 1 from rfl, Finset.sum_range_succ]
@@ -1470,7 +1474,7 @@ private lemma no_short_odd_deg3_interval (M : MinimalCounterexample) (C : OuterB
   set k := r + 1
   let vidx : ℕ → Plane := fun i => if h : 2 * i < m then C.poly.v ⟨2 * i, h⟩ else C.poly.v ⟨0, by omega⟩
   set S : Finset Plane := (Finset.range k).image vidx
-  have hvidx_eq : ∀ i, (hi : i < k) → vidx i = C.poly.v ⟨2 * i, by omega⟩ := fun i hi => dif_pos (by omega)
+  have hvidx_eq : ∀ i, (hi : i < k) → vidx i = C.poly.v ⟨2 * i, by omega⟩ := fun i hi => dite_eq_left (by omega)
   have hinj : Set.InjOn vidx (Finset.range k : Set ℕ) := by
     intro a ha b hb heq
     have ha' : a < k := Finset.mem_range.mp ha
@@ -1500,7 +1504,7 @@ private lemma no_short_odd_deg3_interval (M : MinimalCounterexample) (C : OuterB
           rcases Finset.mem_filter.mp hj with ⟨hIoo, h3⟩
           rcases Finset.mem_Ioo.mp hIoo with ⟨h1, h2⟩
           have hjm : j < m := by omega
-          rw [dif_pos hjm] at h3
+          rw [dite_eq_left hjm] at h3
           rw [Finset.mem_singleton]
           by_contra hne
           have := hmid_ge4 j (by omega) (by omega); omega
@@ -1525,7 +1529,7 @@ private lemma no_short_odd_deg3_interval (M : MinimalCounterexample) (C : OuterB
   have hsh_sub : ∀ i < k - 1, sh i ⊆ unitNbs M.X (vidx i) ∩ unitNbs M.X (vidx (i + 1)) := by
     intro i hi
     by_cases hlast : i = r - 1
-    · dsimp only [sh]; rw [if_pos hlast]
+    · dsimp only [sh]; rw [ite_eq_left hlast]
       rw [hvidx_eq i (by omega), hvidx_eq (i + 1) (by omega)]
       have heq1 : (⟨2 * i, by omega⟩ : Fin m) = ⟨2 * r - 2, by omega⟩ := by ext; dsimp only; omega
       have heq2 : (⟨2 * (i + 1), by omega⟩ : Fin m) = ⟨2 * r - 2 + 2, by omega⟩ := by ext; dsimp only; omega
@@ -1537,7 +1541,7 @@ private lemma no_short_odd_deg3_interval (M : MinimalCounterexample) (C : OuterB
     · have h1 : 2 * i + 1 < m := by omega
       have h2 : 2 * i < m := by omega
       have h3 : 2 * (i + 1) < m := by omega
-      dsimp only [sh]; rw [if_neg hlast, dif_pos h1, Finset.singleton_subset_iff, Finset.mem_inter,
+      dsimp only [sh]; rw [ite_eq_right hlast, dite_eq_left h1, Finset.singleton_subset_iff, Finset.mem_inter,
         hvidx_eq i (by omega), hvidx_eq (i + 1) (by omega)]
       have hn1 : C.poly.next ⟨2 * i, h2⟩ = ⟨2 * i + 1, h1⟩ := by
         ext; simp only [SimplePoly.next]; exact Nat.mod_eq_of_lt (by omega)
@@ -1552,12 +1556,12 @@ private lemma no_short_odd_deg3_interval (M : MinimalCounterexample) (C : OuterB
       have hk_eq : k - 1 = (r - 1) + 1 := by omega
       rw [hk_eq, Finset.sum_range_succ]
     have hlast_card : (sh (r - 1)).card = 2 := by
-      dsimp only [sh]; rw [if_pos rfl, Finset.card_pair hapex.2.2.1.symm]
+      dsimp only [sh]; rw [ite_eq_left rfl, Finset.card_pair hapex.2.2.1.symm]
     have hprev_sum : ∑ i ∈ Finset.range (r - 1), (sh i).card = r - 1 := by
       have hcongr : ∑ i ∈ Finset.range (r - 1), (sh i).card = ∑ _i ∈ Finset.range (r - 1), 1 := by
         refine Finset.sum_congr rfl fun i hi => ?_
         have hi' : i < r - 1 := Finset.mem_range.mp hi
-        dsimp only [sh]; rw [if_neg (by omega), dif_pos (show 2 * i + 1 < m by omega), Finset.card_singleton]
+        dsimp only [sh]; rw [ite_eq_right (by omega), dite_eq_left (show 2 * i + 1 < m by omega), Finset.card_singleton]
       rw [hcongr, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
     rw [hsplit, hprev_sum, hlast_card]; omega
   have hdeg_sum : ∑ i ∈ Finset.range k, (unitNbs M.X (vidx i)).card ≤ 4 * k - 1 := by
@@ -1595,7 +1599,7 @@ private lemma no_short_odd_deg3_merged_next3 (M : MinimalCounterexample) (C : Ou
   set k := r + 1
   let vidx : ℕ → Plane := fun i => if h : 2 * i < m then C.poly.v ⟨2 * i, h⟩ else C.poly.v ⟨0, by omega⟩
   set S : Finset Plane := (Finset.range k).image vidx
-  have hvidx_eq : ∀ i, (hi : i < k) → vidx i = C.poly.v ⟨2 * i, by omega⟩ := fun i hi => dif_pos (by omega)
+  have hvidx_eq : ∀ i, (hi : i < k) → vidx i = C.poly.v ⟨2 * i, by omega⟩ := fun i hi => dite_eq_left (by omega)
   have hinj : Set.InjOn vidx (Finset.range k : Set ℕ) := by
     intro a ha b hb heq
     have ha' : a < k := Finset.mem_range.mp ha
@@ -1625,7 +1629,7 @@ private lemma no_short_odd_deg3_merged_next3 (M : MinimalCounterexample) (C : Ou
           rcases Finset.mem_filter.mp hj with ⟨hIoo, h3⟩
           rcases Finset.mem_Ioo.mp hIoo with ⟨h1, h2⟩
           have hjm : j < m := by omega
-          rw [dif_pos hjm] at h3
+          rw [dite_eq_left hjm] at h3
           rw [Finset.mem_singleton]
           by_contra hne
           have := hmid_ge4 j (by omega) (by omega); omega
@@ -1647,7 +1651,7 @@ private lemma no_short_odd_deg3_merged_next3 (M : MinimalCounterexample) (C : Ou
     have h1 : 2 * i + 1 < m := by omega
     have h2 : 2 * i < m := by omega
     have h3 : 2 * (i + 1) < m := by omega
-    dsimp only [sh]; rw [dif_pos h1, Finset.singleton_subset_iff, Finset.mem_inter,
+    dsimp only [sh]; rw [dite_eq_left h1, Finset.singleton_subset_iff, Finset.mem_inter,
       hvidx_eq i (by omega), hvidx_eq (i + 1) (by omega)]
     have hn1 : C.poly.next ⟨2 * i, h2⟩ = ⟨2 * i + 1, h1⟩ := by
       ext; simp only [SimplePoly.next]; exact Nat.mod_eq_of_lt (by omega)
@@ -1660,7 +1664,7 @@ private lemma no_short_odd_deg3_merged_next3 (M : MinimalCounterexample) (C : Ou
     have hcongr : ∑ i ∈ Finset.range (k - 1), (sh i).card = ∑ _i ∈ Finset.range (k - 1), 1 := by
       refine Finset.sum_congr rfl fun i hi => ?_
       have hi' : i < k - 1 := Finset.mem_range.mp hi
-      dsimp only [sh]; rw [dif_pos (show 2 * i + 1 < m by omega), Finset.card_singleton]
+      dsimp only [sh]; rw [dite_eq_left (show 2 * i + 1 < m by omega), Finset.card_singleton]
     rw [hcongr, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]; omega
   have hdeg_sum : ∑ i ∈ Finset.range k, (unitNbs M.X (vidx i)).card = 4 * k - 2 := by
     rw [show k = r + 1 from rfl, Finset.sum_range_succ]
@@ -1844,8 +1848,8 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
   have hs6 : 6 ≤ s := outer_deg3_ge_six M.hX C hdeg3 hdeg6
   let emb : Fin s ↪o Fin m := D3.orderEmbOfFin rfl
   let u : ℕ → ℕ := fun j => if h : j < s then (emb ⟨j, h⟩).val else m
-  have hu_lt_m : ∀ j < s, u j < m := fun j hj => by dsimp only [u]; rw [dif_pos hj]; exact (emb ⟨j, hj⟩).isLt
-  have hu_s : u s = m := by dsimp only [u]; rw [dif_neg (lt_irrefl s)]
+  have hu_lt_m : ∀ j < s, u j < m := fun j hj => by dsimp only [u]; rw [dite_eq_left hj]; exact (emb ⟨j, hj⟩).isLt
+  have hu_s : u s = m := by dsimp only [u]; rw [dite_eq_right (lt_irrefl s)]
   have hu_0 : u 0 = 0 := by
     have h0_mem : (⟨0, by omega⟩ : Fin m) ∈ D3 := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdeg0⟩
     have h0_img : (⟨0, by omega⟩ : Fin m) ∈ Set.range emb := by
@@ -1854,13 +1858,13 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
     have hle : emb ⟨0, by omega⟩ ≤ emb k := emb.monotone (show (⟨0, by omega⟩ : Fin s) ≤ k from Nat.zero_le k.val)
     rw [hk] at hle
     have hval0 : (emb ⟨0, by omega⟩).val = 0 := Nat.eq_zero_of_le_zero hle
-    dsimp only [u]; rw [dif_pos (by omega)]; exact hval0
+    dsimp only [u]; rw [dite_eq_left (by omega)]; exact hval0
   have hu_strict : ∀ j < s, u j < u (j + 1) := by
     intro j hj
-    dsimp only [u]; rw [dif_pos hj]
+    dsimp only [u]; rw [dite_eq_left hj]
     by_cases hjs : j + 1 < s
-    · rw [dif_pos hjs]; exact emb.strictMono (show (⟨j, hj⟩ : Fin s) < ⟨j + 1, hjs⟩ from Nat.lt_succ_self j)
-    · rw [dif_neg hjs]; exact (emb ⟨j, hj⟩).isLt
+    · rw [dite_eq_left hjs]; exact emb.strictMono (show (⟨j, hj⟩ : Fin s) < ⟨j + 1, hjs⟩ from Nat.lt_succ_self j)
+    · rw [dite_eq_right hjs]; exact (emb ⟨j, hj⟩).isLt
   have hu_mono : ∀ a b, a ≤ b → b ≤ s → u a ≤ u b := by
     intro a b hab hbs
     induction b with
@@ -1875,7 +1879,7 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
   have hu_deg3 : ∀ j (hj : j < s), (unitNbs M.X (C.poly.v ⟨u j, hu_lt_m j hj⟩)).card = 3 := by
     intro j hj
     have hmem : emb ⟨j, hj⟩ ∈ D3 := Finset.orderEmbOfFin_mem D3 rfl ⟨j, hj⟩
-    have hidx : (⟨u j, hu_lt_m j hj⟩ : Fin m) = emb ⟨j, hj⟩ := by ext; dsimp only [u]; rw [dif_pos hj]
+    have hidx : (⟨u j, hu_lt_m j hj⟩ : Fin m) = emb ⟨j, hj⟩ := by ext; dsimp only [u]; rw [dite_eq_left hj]
     rw [hidx]; exact (Finset.mem_filter.mp hmem).2
   have hu_mid_ge4 : ∀ j, (hj : j < s) → ∀ t : ℕ, u j < t → (ht2 : t < u (j + 1)) →
       4 ≤ (unitNbs M.X (C.poly.v ⟨t, by have := hu_le_m (j + 1) (by omega); omega⟩)).card := by
@@ -1888,11 +1892,11 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
       rw [Finset.range_orderEmbOfFin]; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, heq3⟩
     obtain ⟨k, hk⟩ := hmem
     have hlt1 : emb ⟨j, hj⟩ < emb k := by
-      change (emb ⟨j, hj⟩).val < (emb k).val; rw [hk]; dsimp only [u] at ht1; rw [dif_pos hj] at ht1; exact ht1
+      change (emb ⟨j, hj⟩).val < (emb k).val; rw [hk]; dsimp only [u] at ht1; rw [dite_eq_left hj] at ht1; exact ht1
     have hjk : j < k.val := emb.lt_iff_lt.mp hlt1
     have hlt2 : u (j + 1) ≤ u k.val := hu_mono (j + 1) k.val (by omega) (le_of_lt k.isLt)
     have huk : u k.val = t := by
-      dsimp only [u]; rw [dif_pos k.isLt]; exact congrArg Fin.val hk
+      dsimp only [u]; rw [dite_eq_left k.isLt]; exact congrArg Fin.val hk
     omega
   -- Every interval has `u (j + 1) - u j + 4 < m` (since `s ≥ 6` gives ≥ 5 other intervals of length ≥ 1)!
   have hu_gap_bound : ∀ j < s, u (j + 1) - u j + 4 < m := by
@@ -2303,7 +2307,7 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
       push Not at hall; obtain ⟨j0, hj0⟩ := hall
       have hw0 : w j0 = 0 := by omega
       have hdef0 : defCount j0 = 0 := by dsimp only [w] at hw0; omega
-      have hno7_0 : ¬ hasRun7 j0 := by intro h; dsimp only [w] at hw0; rw [if_pos h] at hw0; omega
+      have hno7_0 : ¬ hasRun7 j0 := by intro h; dsimp only [w] at hw0; rw [ite_eq_left h] at hw0; omega
       have hnot_sd0 : ¬ startDef j0 := by
         have hcz := hclean_zero j0 hdef0
         rintro (hnt | ⟨hlt, h5⟩)
@@ -2371,7 +2375,7 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
             · refine ⟨by omega, fun heq => ?_⟩
               have hwk0 : w (rotIdx k) = 0 := by omega
               have hdk0 : defCount (rotIdx k) = 0 := by dsimp only [w] at hwk0; omega
-              have hno7k : ¬ hasRun7 (rotIdx k) := by intro h; dsimp only [w] at hwk0; rw [if_pos h] at hwk0; omega
+              have hno7k : ¬ hasRun7 (rotIdx k) := by intro h; dsimp only [w] at hwk0; rw [ite_eq_left h] at hwk0; omega
               have hsd_next : startDef (rotIdx (k + 1)) := by
                 rw [← hrot_next k]
                 refine hA5 (rotIdx k) hno7k (Or.inl hdk0) ?_
@@ -2393,7 +2397,7 @@ private theorem exists_right_anchored_nonconcave_run_7 (M : MinimalCounterexampl
               refine ⟨by omega, fun heq => ?_⟩
               have hwk1 : w (rotIdx k) = 1 := by omega
               have hdk1 : defCount (rotIdx k) = 1 := by dsimp only [w] at hwk1; omega
-              have hno7k : ¬ hasRun7 (rotIdx k) := by intro h; dsimp only [w] at hwk1; rw [if_pos h] at hwk1; omega
+              have hno7k : ¬ hasRun7 (rotIdx k) := by intro h; dsimp only [w] at hwk1; rw [ite_eq_left h] at hwk1; omega
               have hnot_ex : ¬ (u ((rotIdx k).val + 1) - u (rotIdx k).val = 1 ∧
                   ¬ isTriEdge M.X C ⟨u (rotIdx k).val, hu_lt_m _ (rotIdx k).isLt⟩) := by
                 intro hex

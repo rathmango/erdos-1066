@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_CertData
-import Erdos1066.Lower5_19_Analytic
+module
+
+public import Erdos1066.Lower5_19_CertData
+public import Erdos1066.Lower5_19_Analytic
+
+@[expose] public section
 
 /-!
 # Pure-Kernel Formal Verification of the 912-Leaf `5 / 19` Certificate

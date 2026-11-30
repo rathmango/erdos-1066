@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_StripBreak
+module
+
+public import Erdos1066.Lower5_19_StripBreak
+
+@[expose] public section
 
 /-!
 # Pillar II (Class I Analytic Lemmas on `StripBreakData M`)

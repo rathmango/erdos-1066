@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_Analytic
+module
+
+public import Erdos1066.Lower5_19_Analytic
+
+@[expose] public section
 
 /-!
 # Unit-Circle Arc Packing, `deg = 6` Hexagon Pinning, and Neighbor-Count Upgrades

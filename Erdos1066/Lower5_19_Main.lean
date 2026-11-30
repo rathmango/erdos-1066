@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_Steps
+module
+
+public import Erdos1066.Lower5_19_Steps
+
+@[expose] public section
 
 /-!
 # End-to-End Lean 4 Proof of `g(n) ≥ ⌈5n / 19⌉` (Erdős Problem #1066)
@@ -176,7 +180,7 @@ theorem exists_bucketHyp {M : MinimalCounterexample} (B : StripBreakData M) :
                 have hY_mem : ∀ b ∈ ([.h2_Y1, .h2_Y2a, .h2_Y2b] : List BucketId),
                     b ∈ expectedBuckets (some 2) B.zMask := fun b hb => by
                   dsimp only [expectedBuckets]
-                  rw [if_pos hflat_eq, hz6]; simp only [Bool.not_false, ↓reduceIte]
+                  rw [ite_eq_left hflat_eq, hz6]; simp only [Bool.not_false, ↓reduceIte]
                   exact List.mem_append_right _ hb
                 by_cases hw : wStarPt B ∈ M.X
                 · by_cases hx1 : x1PinPt B ∈ M.X
@@ -221,7 +225,7 @@ theorem exists_bucketHyp {M : MinimalCounterexample} (B : StripBreakData M) :
                 have hZ_mem : ∀ b ∈ ([.h2_Znt, .h2_Zta, .h2_Ztb] : List BucketId),
                     b ∈ expectedBuckets (some 2) B.zMask := fun b hb => by
                   dsimp only [expectedBuckets]
-                  rw [if_pos hflat_eq, hz6]; simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                  rw [ite_eq_left hflat_eq, hz6]; simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
                   exact List.mem_append_right _ hb
                 by_cases hLm : latPt (B.pPt 3) (B.eVec 3) (-1, 3) ∈ M.X
                 · by_cases hx1 : x1PinPt B ∈ M.X
@@ -261,7 +265,7 @@ theorem exists_bucketHyp {M : MinimalCounterexample} (B : StripBreakData M) :
                     hD2_Znt := fun _ => ⟨hτ6, hLm⟩
                     hD2_Zta := fun h => by cases h
                     hD2_Ztb := fun h => by cases h }⟩
-            · refine ⟨.h2_TT_dir, by dsimp only [expectedBuckets]; rw [if_neg hflat]; simp,
+            · refine ⟨.h2_TT_dir, by dsimp only [expectedBuckets]; rw [ite_eq_right hflat]; simp,
                 mkBucketHyp_nonD2 hh
                   (fun h0 sr h1 h2 => by injection h1 with h1'; injection h2 with h2'; subst h1' h2'; simp [hsr])
                   (fun h0 el h1 h2 => by injection h1 with h1'; injection h2 with h2'; subst h1' h2'; simp [heL])

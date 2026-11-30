@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_LatticeFlank
+module
+
+public import Erdos1066.Lower5_19_LatticeFlank
+
+@[expose] public section
 
 /-!
 # Pillar III (Part 2): `StripState` Geometric Invariant & Multi-Round `replayRound` Soundness
@@ -335,12 +339,12 @@ lemma getExt_addVert {st : StripState} (hnd : (st.ext.map Prod.fst).Nodup)
       if u = v then (if st.hasVert v = true then min (st.getExt v) cap else cap) else st.getExt u := by
   simp only [StripState.addVert] at hu ⊢
   by_cases hv : st.hasVert v = true
-  · rw [if_pos hv] at hu ⊢
+  · rw [ite_eq_left hv] at hu ⊢
     rw [getExt_minExt hnd hkeys v cap u hu]
     by_cases huv : u = v
     · subst huv; simp [hv]
     · simp [huv]
-  · rw [if_neg hv] at hu ⊢
+  · rw [ite_eq_right hv] at hu ⊢
     have hnot : v ∉ st.ext.map Prod.fst := by
       intro hm; obtain ⟨p, hp, hpf⟩ := List.mem_map.mp hm
       exact hv ((hkeys v).mp ⟨p, hp, hpf⟩)
@@ -492,7 +496,7 @@ lemma mergeVert_fields (st : StripState) (oldV newV : VId)
         h1.2.2.2.2.2.2.2.2.2.2.2.2.2.1.trans hs.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
         h1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.trans hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
   dsimp only [StripState.mergeVert]
-  rw [if_neg (by rw [hcond]; simp)]
+  rw [ite_eq_right (by rw [hcond]; simp)]
   exact hfold _ _
 
 lemma hasEdge_mergeVert (st : StripState) (oldV newV x y : VId)
@@ -544,7 +548,7 @@ lemma hasEdge_mergeVert (st : StripState) (oldV newV x y : VId)
           · exact Or.inl (Or.inl ⟨hwne, Or.inr ⟨rfl, rfl⟩⟩)
           · exact Or.inr (Or.inr ⟨hy, hyn, rfl⟩)
   dsimp only [StripState.mergeVert]
-  rw [if_neg (by rw [hcond]; simp), hfold]
+  rw [ite_eq_right (by rw [hcond]; simp), hfold]
   have hst1 : ({ st with
       verts := st.verts.filter (· != oldV),
       sel := st.sel.filter (· != oldV),
@@ -894,11 +898,11 @@ lemma geoInv_coord_emb {M : MinimalCounterexample} {B : StripBreakData M} {b : B
     | p k =>
       rcases hok with ⟨hLk, hkR, hk_eq, rfl⟩
       simp only [canonicalEmb]
-      rw [if_pos (by omega : -1 ≤ k ∧ k ≤ 8), hk_eq, isFlatRun_pPt_eq_latPt B hfr hLk hkR]
+      rw [ite_eq_left (by omega : -1 ≤ k ∧ k ≤ 8), hk_eq, isFlatRun_pPt_eq_latPt B hfr hLk hkR]
     | q j =>
       rcases hok with ⟨hLj, hjR, rfl⟩
       simp only [canonicalEmb]
-      rw [if_pos (by omega : j ≤ 7), isFlatRun_qPt_eq_latPt B hfr hLj hjR]
+      rw [ite_eq_left (by omega : j ≤ 7), isFlatRun_qPt_eq_latPt B hfr hLj hjR]
     | t i =>
       rcases hok with ⟨htd, hLi, hiR, rfl⟩
       simp only [canonicalEmb]
@@ -909,7 +913,7 @@ lemma geoInv_coord_emb {M : MinimalCounterexample} {B : StripBreakData M} {b : B
       have heL_d : dist (B.sPt h0) (B.tPt (h0 - 1)) = 1 :=
         (G.hb.heL h0 true (G.hspec.1.symm.trans hh) (G.hspec.2.2.2.1.symm.trans heL_eq)).mp rfl
       simp only [canonicalEmb]
-      rw [if_pos (by omega : 1 ≤ h0 ∧ h0 ≤ 5)]
+      rw [ite_eq_left (by omega : 1 ≤ h0 ∧ h0 ≤ 5)]
       congr 1; exact cPin_sh_eq_latPt B (by omega) (by omega) (hRh0 ▸ hfr) heL_d
     | r h1 =>
       rcases hok with ⟨hh, hh34, hLh1, heR_eq, rfl⟩
@@ -917,7 +921,7 @@ lemma geoInv_coord_emb {M : MinimalCounterexample} {B : StripBreakData M} {b : B
         (G.hb.heR (h1 - 1) true (G.hspec.1.symm.trans hh) (G.hspec.2.2.2.2.1.symm.trans heR_eq)).mp rfl
       have h1eq : h1 - 1 + 1 = h1 := by omega
       simp only [canonicalEmb]
-      rw [if_pos (by omega : 1 ≤ h1 ∧ h1 ≤ 5)]
+      rw [ite_eq_left (by omega : 1 ≤ h1 ∧ h1 ≤ 5)]
       congr 1
       have hc := cPin_rhp1_eq_latPt B (h0 := h1 - 1) (R := R) (by omega) (by omega)
         (by rw [h1eq]; exact hLh1 ▸ hfr) heR_d
@@ -1055,40 +1059,40 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
     simp only [ValidVId] at hvu hvv <;>
     simp only [canonicalEmb] at hux hvx
   -- `p` vs `p, q, t, r, s`
-  · rw [if_pos hvu] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left hvv] at hvx
     exact congrArg VId.p (hp_inj _ _ hvu.1 hvu.2 hvv.1 hvv.2 ((Option.some.inj hux).trans (Option.some.inj hvx).symm))
-  · rw [if_pos hvu] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left hvv] at hvx
     exact (hp_ne_q _ _ hvu.1 hvu.2 hvv ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos hvu] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
     obtain ⟨h1, h4, _, _, _⟩ := ht_nb _ hvv
     exact (hp_ne_t _ _ hvu.1 hvu.2 h1 h4 ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos hvu] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     exact ((rPt_ne_all_pq B hvv.1 hvv.2.1).1 _ hvu.1 hvu.2 ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
-  · rw [if_pos hvu] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     exact ((sPt_ne_all_pq B hvv.1 hvv.2.1).1 _ hvu.1 hvu.2 ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
   -- `q` vs `p, q, t, r, s`
-  · rw [if_pos hvu] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left hvv] at hvx
     exact (hp_ne_q _ _ hvv.1 hvv.2 hvu ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
-  · rw [if_pos hvu] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left hvv] at hvx
     exact congrArg VId.q (hq_inj _ _ hvu hvv ((Option.some.inj hux).trans (Option.some.inj hvx).symm))
-  · rw [if_pos hvu] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
     obtain ⟨h1, h4, _, _, _⟩ := ht_nb _ hvv
     exact (hq_ne_t _ _ hvu h1 h4 ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos hvu] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     exact ((rPt_ne_all_pq B hvv.1 hvv.2.1).2 _ hvu ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
-  · rw [if_pos hvu] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+  · rw [ite_eq_left hvu] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     exact ((sPt_ne_all_pq B hvv.1 hvv.2.1).2 _ hvu ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
   -- `t` vs `p, q, t, r, s`
-  · rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [if_pos hvv] at hvx
+  · rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [ite_eq_left hvv] at hvx
     obtain ⟨h1, h4, _, _, _⟩ := ht_nb _ hvu
     exact (hp_ne_t _ _ hvv.1 hvv.2 h1 h4 ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
-  · rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [if_pos hvv] at hvx
+  · rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [ite_eq_left hvv] at hvx
     obtain ⟨h1, h4, _, _, _⟩ := ht_nb _ hvu
     exact (hq_ne_t _ _ hvv h1 h4 ((Option.some.inj hvx).trans (Option.some.inj hux).symm)).elim
   · rw [← hh_eq, hvu] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hux hvx
     exact congrArg VId.t (hts_inj _ _ hvu hvv ((Option.some.inj hux).trans (Option.some.inj hvx).symm))
   · -- `t i` vs `r j` (`j = 1 ∨ st.h = some (j - 1)`)
-    rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+    rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     have heq := (Option.some.inj hux).trans (Option.some.inj hvx).symm
     obtain ⟨hi1, hi4, hnb, hsi, hri⟩ := ht_nb _ hvu
     rename_i i j
@@ -1108,7 +1112,7 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
           exact (Finset.disjoint_left.mp (outNbs_disj_of_gap_ge_two B hvv.1 hgt (by omega))
             (B.rPt_mem_outNbs hvv.1 hvv.2.1) (heq ▸ (hri ▸ B.rPt_mem_outNbs (by omega) (by omega)))).elim
   · -- `t i` vs `s j` (`j = 5 ∨ st.h = some j`)
-    rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+    rw [← hh_eq, hvu] at hux; simp only [↓reduceIte] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     have heq := (Option.some.inj hux).trans (Option.some.inj hvx).symm
     obtain ⟨hi1, hi4, hnb, hsi, hri⟩ := ht_nb _ hvu
     rename_i i j
@@ -1128,11 +1132,11 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
           exact (Finset.disjoint_left.mp (outNbs_disj_of_gap_ge_two B hvv.1 hgt (by omega))
             (B.sPt_mem_outNbs hvv.1 hvv.2.1) (heq ▸ (hri ▸ B.rPt_mem_outNbs (by omega) (by omega)))).elim
   -- `r` vs `p, q, t, r, s`
-  · rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left hvv] at hvx
     exact ((rPt_ne_all_pq B hvu.1 hvu.2.1).1 _ hvv.1 hvv.2 ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left hvv] at hvx
     exact ((rPt_ne_all_pq B hvu.1 hvu.2.1).2 _ hvv ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
+  · rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
     have heq := (Option.some.inj hvx).trans (Option.some.inj hux).symm
     obtain ⟨hj1, hj4, hnb, hsj, hrj⟩ := ht_nb _ hvv
     rename_i i j
@@ -1151,7 +1155,7 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
         · exact (Finset.disjoint_left.mp (outNbs_disj_of_gap_ge_two B hvu.1 (by omega : i + 2 ≤ j + 1) (by omega))
             (B.rPt_mem_outNbs hvu.1 hvu.2.1) (heq ▸ (hrj ▸ B.rPt_mem_outNbs (by omega) (by omega)))).elim
   · -- `r i` vs `r j`
-    rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+    rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     have heq := (Option.some.inj hux).trans (Option.some.inj hvx).symm
     rename_i i j
     by_cases hij : i = j
@@ -1171,7 +1175,7 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
       · exact hr_lt i j hvu.1 hvu.2.1 hvv.1 hvv.2.1 hlt heq
       · exact hr_lt j i hvv.1 hvv.2.1 hvu.1 hvu.2.1 hgt heq.symm
   · -- `r i` vs `s j`
-    rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+    rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     have heq := (Option.some.inj hux).trans (Option.some.inj hvx).symm
     rename_i i j
     exfalso
@@ -1197,11 +1201,11 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
             · omega
             · exact h.2 (hh_eq.symm.trans hbrk)
   -- `s` vs `p, q, t, r, s`
-  · rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left hvv] at hvx
     exact ((sPt_ne_all_pq B hvu.1 hvu.2.1).1 _ hvv.1 hvv.2 ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos hvv] at hvx
+  · rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left hvv] at hvx
     exact ((sPt_ne_all_pq B hvu.1 hvu.2.1).2 _ hvv ((Option.some.inj hux).trans (Option.some.inj hvx).symm)).elim
-  · rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
+  · rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
     have heq := (Option.some.inj hvx).trans (Option.some.inj hux).symm
     obtain ⟨hj1, hj4, hnb, hsj, hrj⟩ := ht_nb _ hvv
     rename_i i j
@@ -1220,7 +1224,7 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
         · exact (Finset.disjoint_left.mp (outNbs_disj_of_gap_ge_two B hvu.1 (by omega : i + 2 ≤ j + 1) (by omega))
             (B.sPt_mem_outNbs hvu.1 hvu.2.1) (heq ▸ (hrj ▸ B.rPt_mem_outNbs (by omega) (by omega)))).elim
   · -- `s i` vs `r j`
-    rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+    rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     have heq := (Option.some.inj hux).trans (Option.some.inj hvx).symm
     rename_i i j
     exfalso
@@ -1246,7 +1250,7 @@ lemma base_vid_inj {M : MinimalCounterexample} {B : StripBreakData M} {b : Bucke
             · omega
             · exact h.2 (hh_eq.symm.trans hbrk)
   · -- `s i` vs `s j`
-    rw [if_pos ⟨hvu.1, hvu.2.1⟩] at hux; rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx
+    rw [ite_eq_left ⟨hvu.1, hvu.2.1⟩] at hux; rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx
     have heq := (Option.some.inj hux).trans (Option.some.inj hvx).symm
     rename_i i j
     by_cases hij : i = j
@@ -1296,13 +1300,13 @@ lemma lat_ne_base_of_postMerge {M : MinimalCounterexample} {B : StripBreakData M
         (∀ i : Nat, 1 ≤ i → i ≤ 4 → x ≠ B.tPt i)) → False := by
       rintro ⟨hp, hq, hr, hs, ht⟩
       cases v <;> simp [isLat, isD2] at hv_b <;> simp only [ValidVId] at hvv <;> simp only [canonicalEmb] at hvx
-      · rw [if_pos hvv] at hvx; exact hp _ hvv.1 hvv.2 (Option.some.inj hvx).symm
-      · rw [if_pos hvv] at hvx; exact hq _ hvv (Option.some.inj hvx).symm
+      · rw [ite_eq_left hvv] at hvx; exact hp _ hvv.1 hvv.2 (Option.some.inj hvx).symm
+      · rw [ite_eq_left hvv] at hvx; exact hq _ hvv (Option.some.inj hvx).symm
       · rw [← hh_eq, hvv] at hvx; simp only [↓reduceIte] at hvx
         simp only [isTDef, Bool.and_eq_true, decide_eq_true_eq] at hvv
         exact ht _ hvv.1.1 hvv.1.2 (Option.some.inj hvx).symm
-      · rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx; exact hr _ hvv.1 hvv.2.1 (Option.some.inj hvx).symm
-      · rw [if_pos ⟨hvv.1, hvv.2.1⟩] at hvx; exact hs _ hvv.1 hvv.2.1 (Option.some.inj hvx).symm
+      · rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx; exact hr _ hvv.1 hvv.2.1 (Option.some.inj hvx).symm
+      · rw [ite_eq_left ⟨hvv.1, hvv.2.1⟩] at hvx; exact hs _ hvv.1 hvv.2.1 (Option.some.inj hvx).symm
     rcases hvu.2.1 with ⟨rfl, hall⟩ | hs3
     · -- `s = 2`: `allowedS2Bool` gives 5 cases; 4 equal an unmerged flank (`NoFlankAlias` + `base_vid_inj`!), 1 is `(6-L, 2)`!
       simp only [allowedS2Bool, hfr_eq, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq,
@@ -1486,7 +1490,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
     have hcore := dist_wStar_x1Pin_core B hF.1
     cases v with
     | p j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.rPt 1, B.tPt 1, B.tPt 3, B.tPt 4, B.sPt 5] := by
@@ -1494,7 +1498,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
         rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
       exact hne_of_gt1 _ _ (hsep.1 _ hp) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | q j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.rPt 1, B.tPt 1, B.tPt 3, B.tPt 4, B.sPt 5] := by
@@ -1509,7 +1513,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
       rcases hi with rfl | rfl | rfl <;>
         exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | r i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 1 ∨ i = 3 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inl rfl
@@ -1518,7 +1522,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
       · exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
       · exact hne_of_eq1 _ _ hcore.2.1 (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | s i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 2 ∨ i = 5 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inr rfl
@@ -1557,7 +1561,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx1_not
     cases v with
     | p j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.tPt 3, B.tPt 4, B.sPt 5, B.rPt 3] := by
@@ -1565,7 +1569,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
         rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
       exact hne_of_gt1 _ _ (hsep.1 _ hp) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | q j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.tPt 3, B.tPt 4, B.sPt 5, B.rPt 3] := by
@@ -1582,7 +1586,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
       · exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
       · exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | r i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 1 ∨ i = 3 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inl rfl
@@ -1595,7 +1599,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
         rw [heq, dist_comm] at hgt; linarith
       · exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | s i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 2 ∨ i = 5 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inr rfl
@@ -1628,7 +1632,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
     have hr3_lat : B.rPt 3 = latPt (B.pPt 3) (B.eVec 3) (-1, 2) := (rigid_h2_pin_tau3 B hF.1).2.1
     cases v with
     | p j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.rPt 1, B.tPt 1, B.tPt 4, B.sPt 5, B.sPt 2] := by
@@ -1636,7 +1640,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
         rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
       exact hne_of_gt1 _ _ (hsep.1 _ hp) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | q j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.rPt 1, B.tPt 1, B.tPt 4, B.sPt 5, B.sPt 2] := by
@@ -1653,7 +1657,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
       · exact hy1_not.2.1 (hx_eq.symm.trans (Option.some.inj hvx).symm)
       · exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | r i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 1 ∨ i = 3 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inl rfl
@@ -1662,7 +1666,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
       · exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
       · exact hne_of_eq1 _ _ (by rw [dist_comm]; exact hy1_nb) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | s i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 2 ∨ i = 5 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inr rfl
@@ -1715,7 +1719,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
     have hr3_lat : B.rPt 3 = latPt (B.pPt 3) (B.eVec 3) (-1, 2) := (rigid_h2_pin_tau3 B hF.1).2.1
     cases v with
     | p j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.tPt 1, B.tPt 3, B.tPt 4, B.sPt 5] := by
@@ -1723,7 +1727,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
         rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
       exact hne_of_gt1 _ _ (hsep.1 _ hp) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | q j =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos hvv] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left hvv] at hvx
       have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
             B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
             B.tPt 1, B.tPt 3, B.tPt 4, B.sPt 5] := by
@@ -1738,7 +1742,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
       rcases hi with rfl | rfl | rfl <;>
         exact hne_of_gt1 _ _ (hsep.1 _ (by simp)) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | r i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 1 ∨ i = 3 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inl rfl
@@ -1751,7 +1755,7 @@ lemma d2_ne_other_of_geo {M : MinimalCounterexample} {B : StripBreakData M} {b :
         rw [heq, dist_comm] at hgt; linarith
       · exact hne_of_eq1 _ _ (by rw [dist_comm]; exact hy_nb) (hx_eq.symm.trans (Option.some.inj hvx).symm)
     | s i =>
-      simp only [ValidVId] at hvv; simp only [canonicalEmb, if_pos (And.intro hvv.1 hvv.2.1)] at hvx
+      simp only [ValidVId] at hvv; simp only [canonicalEmb, ite_eq_left (And.intro hvv.1 hvv.2.1)] at hvx
       have hi : i = 2 ∨ i = 5 := by
         rcases hvv.2.2 with rfl | hbrk
         · exact Or.inr rfl
@@ -1867,42 +1871,42 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
     simp only [Bool.or_eq_true, Bool.and_eq_true, vid_beq_iff, vid_bne_iff, Bool.not_eq_true'] at hcond
     rcases hcond with ⟨rfl, (⟨rfl, heL⟩ | ⟨rfl, hsr0⟩) | ⟨⟨hpqt, hcq⟩, hct⟩⟩ |
                       ⟨rfl, ⟨rfl, heR⟩ | ⟨⟨hpqt, hcq⟩, hct⟩⟩
-    · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpa
+    · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpa
       have hpa' : pa = B.sPt h0 := (Option.some.inj hpa).symm
       simp only [ValidVId] at hv_c; simp only [canonicalEmb, ← hh_eq, hv_c, ↓reduceIte] at hpc
       have hpc' : pc = B.tPt (h0 - 1) := (Option.some.inj hpc).symm
       rw [hpa', hpc']
       have heL' : (bucketSpec b).2.2.1 = some false := G.hspec.2.2.2.1.symm.trans (beq_iff_eq.mp heL)
       intro hd; have := (G.hb.heL h0 false (G.hspec.1.symm.trans hh0) heL').mpr hd; cases this
-    · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpa
-      simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpc
+    · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpa
+      simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpc
       rw [← Option.some.inj hpa, ← Option.some.inj hpc]
       have hsr' : (bucketSpec b).2.1 = some false := G.hspec.2.2.1.symm.trans (hsr0 ▸ hsr)
       intro hd; have := (G.hb.hsr h0 false (G.hspec.1.symm.trans hh0) hsr').mpr hd; cases this
-    · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpa
+    · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpa
       rw [← Option.some.inj hpa]
       have hB := B_sep_sh B h23 hbrk
       cases c <;> simp [isPQT] at hpqt <;> simp only [ValidVId] at hv_c
-      · simp only [canonicalEmb, if_pos hv_c] at hpc
+      · simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         exact hne_of_gt (Option.some.inj hpc ▸ hB.1 _ hv_c.1 hv_c.2)
-      · simp only [canonicalEmb, if_pos hv_c] at hpc
+      · simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         exact hne_of_gt (Option.some.inj hpc ▸ hB.2.1 _ hv_c (fun h => hcq (congrArg VId.q h)))
       · simp only [canonicalEmb, ← hh_eq, hv_c, ↓reduceIte] at hpc
         rw [hh0] at hv_c; simp only [isTDef, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne] at hv_c
         exact hne_of_gt (Option.some.inj hpc ▸ hB.2.2 _ hv_c.1.1 hv_c.1.2
           (fun h => hct (congrArg VId.t h)) (fun h => hv_c.2 (congrArg some h.symm)))
-    · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpa
+    · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpa
       simp only [ValidVId] at hv_c; simp only [canonicalEmb, ← hh_eq, hv_c, ↓reduceIte] at hpc
       rw [← Option.some.inj hpa, ← Option.some.inj hpc]
       have heR' : (bucketSpec b).2.2.2.1 = some false := G.hspec.2.2.2.2.1.symm.trans (beq_iff_eq.mp heR)
       intro hd; have := (G.hb.heR h0 false (G.hspec.1.symm.trans hh0) heR').mpr hd; cases this
-    · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpa
+    · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpa
       rw [← Option.some.inj hpa]
       have hB := B_sep_rhp1 B h23 hbrk
       cases c <;> simp [isPQT] at hpqt <;> simp only [ValidVId] at hv_c
-      · simp only [canonicalEmb, if_pos hv_c] at hpc
+      · simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         exact hne_of_gt (Option.some.inj hpc ▸ hB.1 _ hv_c.1 hv_c.2)
-      · simp only [canonicalEmb, if_pos hv_c] at hpc
+      · simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         exact hne_of_gt (Option.some.inj hpc ▸ hB.2.1 _ hv_c (fun h => hcq (congrArg VId.q h)))
       · simp only [canonicalEmb, ← hh_eq, hv_c, ↓reduceIte] at hpc
         rw [hh0] at hv_c; simp only [isTDef, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne] at hv_c
@@ -1956,12 +1960,12 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
       have hh2 : st.h = some 2 := hh_eq.trans hF.1.1
       obtain ⟨_, _, hy_ns2, αy, _, _, hαy_iv, hy_f⟩ := G.hd2.hy1_ok hY1_f
       rcases hbody with rfl | ⟨⟨⟨⟨⟨⟨hnc3, hnr3⟩, hnl⟩, hns2⟩, hnr1⟩, hns5⟩, hcoord⟩
-      · simp only [canonicalEmb, if_pos (by omega : 1 ≤ 2 ∧ 2 ≤ 5)] at hpc
+      · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ 2 ∧ 2 ≤ 5)] at hpc
         rw [← Option.some.inj hpc]; exact hy_ns2
       · have hsep := d2_cert12_y_sep B hF hαy_iv hy_f
         cases c with
         | p j =>
-          simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+          simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
           rw [← Option.some.inj hpc]
           have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
                 B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -1970,7 +1974,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
             rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
           exact hne_of_gt (hsep.1 _ hp)
         | q j =>
-          simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+          simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
           rw [← Option.some.inj hpc]
           have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
                 B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2027,7 +2031,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
       rcases hbody with ⟨⟨⟨⟨_, hns2⟩, hnr3⟩, hnd2⟩, _⟩
       cases c with
       | p j =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         rw [← Option.some.inj hpc]
         have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
               B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2036,7 +2040,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
         exact hne_of_gt (hsep.1 _ hp)
       | q j =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         rw [← Option.some.inj hpc]
         have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
               B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2052,7 +2056,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           have : i ≠ 2 := fun h => hv_c.2 (by rw [h]); omega
         rcases hi with rfl | rfl | rfl <;> exact hne_of_gt (hsep.1 _ (by simp))
       | r i =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos (And.intro hv_c.1 hv_c.2.1)] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left (And.intro hv_c.1 hv_c.2.1)] at hpc
         have hi : i = 1 ∨ i = 3 := by
           rcases hv_c.2.2 with rfl | hbrk
           · exact Or.inl rfl
@@ -2061,7 +2065,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
         · rw [← Option.some.inj hpc]; exact hne_of_gt (hsep.1 _ (by simp))
         · exact (hnr3 rfl).elim
       | s i =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos (And.intro hv_c.1 hv_c.2.1)] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left (And.intro hv_c.1 hv_c.2.1)] at hpc
         have hi : i = 2 ∨ i = 5 := by
           rcases hv_c.2.2 with rfl | hbrk
           · exact Or.inr rfl
@@ -2091,7 +2095,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           have hmem_v2c := (getCoord_eq_some_iff G.hstruct.v2c_nodup_fst c cy).mp hgc
           cases c with
           | p j =>
-            simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+            simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
             rw [← Option.some.inj hpc]
             have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
                   B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2100,7 +2104,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
               rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
             exact hne_of_gt (hsep.1 _ hp)
           | q j =>
-            simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+            simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
             rw [← Option.some.inj hpc]
             have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
                   B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2120,7 +2124,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
             obtain ⟨L', R', hfr', _, _, hok⟩ := G.hstruct.v2c_base (.r i) cy hmem_v2c rfl
             rw [hfr3] at hfr'; rcases Prod.mk.inj (Option.some.inj hfr') with ⟨rfl, rfl⟩
             have hi3 : i = 3 := hok.2.2.1.symm
-            subst hi3; simp only [canonicalEmb, if_pos (by omega : 1 ≤ 3 ∧ 3 ≤ 5)] at hpc
+            subst hi3; simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ 3 ∧ 3 ≤ 5)] at hpc
             rw [← Option.some.inj hpc]; exact hne_of_gt (hsep.1 _ (by simp))
           | s i =>
             obtain ⟨L', R', hfr', _, _, hok⟩ := G.hstruct.v2c_base (.s i) cy hmem_v2c rfl
@@ -2135,7 +2139,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
       · -- `!st.hasEdge (.d2 1) c`
         cases c with
         | p j =>
-          simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+          simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
           rw [← Option.some.inj hpc]
           have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
                 B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2144,7 +2148,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
             rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
           exact hne_of_gt (hsep.1 _ hp)
         | q j =>
-          simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+          simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
           rw [← Option.some.inj hpc]
           have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
                 B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2160,16 +2164,16 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
             have : i ≠ 2 := fun h => hv_c.2 (by rw [h]); omega
           rcases hi with rfl | rfl | rfl
           · by_cases hpin : (st.rigidSub == .Y2b || st.rigidSub == .Ztb) = true
-            · rw [if_pos hpin] at hx1_br; rw [hx1_br]
+            · rw [ite_eq_left hpin] at hx1_br; rw [hx1_br]
               exact hne_of_gt ((d2_cert12_x1pin_sep B hF).1 _ (by simp))
             · have hpf : (st.rigidSub == .Y2b || st.rigidSub == .Ztb) = false := by
                 cases h : (st.rigidSub == .Y2b || st.rigidSub == .Ztb); rfl; exact (hpin h).elim
-              have hd2e2 := hd2e.2; rw [if_neg (by rw [hpf]; simp)] at hd2e2
+              have hd2e2 := hd2e.2; rw [ite_eq_right (by rw [hpf]; simp)] at hd2e2
               rw [hd2e2.1] at hne_e; cases hne_e
           · exact hne_of_gt (hsep.1 _ (by simp))
           · exact hne_of_gt (hsep.1 _ (by simp))
         | r i =>
-          simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos (And.intro hv_c.1 hv_c.2.1)] at hpc
+          simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left (And.intro hv_c.1 hv_c.2.1)] at hpc
           have hi : i = 1 ∨ i = 3 := by
             rcases hv_c.2.2 with rfl | hbrk
             · exact Or.inl rfl
@@ -2178,7 +2182,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           · exact (hnr1 rfl).elim
           · rw [← Option.some.inj hpc]; exact hne_of_gt (hsep.1 _ (by simp))
         | s i =>
-          simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos (And.intro hv_c.1 hv_c.2.1)] at hpc
+          simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left (And.intro hv_c.1 hv_c.2.1)] at hpc
           have hi : i = 2 ∨ i = 5 := by
             rcases hv_c.2.2 with rfl | hbrk
             · exact Or.inr rfl
@@ -2194,11 +2198,11 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           | 0 =>
             simp only [canonicalEmb] at hpc; rw [← Option.some.inj hpc]
             by_cases hpin : (st.rigidSub == .Y2b || st.rigidSub == .Ztb) = true
-            · have hd2e2 := hd2e.2; rw [if_pos hpin] at hd2e2
+            · have hd2e2 := hd2e.2; rw [ite_eq_left hpin] at hd2e2
               rw [hd2e2] at hne_e; cases hne_e
             · have hpf : (st.rigidSub == .Y2b || st.rigidSub == .Ztb) = false := by
                 cases h : (st.rigidSub == .Y2b || st.rigidSub == .Ztb); rfl; exact (hpin h).elim
-              rw [if_neg (by rw [hpf]; simp)] at hx1_br; exact hx1_br
+              rw [ite_eq_right (by rw [hpf]; simp)] at hx1_br; exact hx1_br
           | 1 => exact (hnc1 rfl).elim
           | 2 => simp only [ValidVId] at hv_c; rw [(hfl.2.2.2.1 hv_c).2.1] at hrm; simp at hrm
           | 3 => simp only [ValidVId] at hv_c; rw [hfl.1 hv_c] at hrm; simp at hrm
@@ -2215,7 +2219,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
       rcases hbody with ⟨⟨⟨_, hnr3⟩, hnd2⟩, hcoord⟩
       cases c with
       | p j =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         rw [← Option.some.inj hpc]
         have hp : B.pPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
               B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2224,7 +2228,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           rcases this with h | h | h | h | h | h | h | h | h | h <;> simp [h]
         exact hne_of_gt (hsep.1 _ hp)
       | q j =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos hv_c] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left hv_c] at hpc
         rw [← Option.some.inj hpc]
         have hq : B.qPt j ∈ [B.pPt (-1), B.pPt 0, B.pPt 1, B.pPt 2, B.pPt 3, B.pPt 4, B.pPt 5, B.pPt 6, B.pPt 7, B.pPt 8,
               B.qPt 0, B.qPt 1, B.qPt 2, B.qPt 3, B.qPt 4, B.qPt 5, B.qPt 6, B.qPt 7,
@@ -2243,7 +2247,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
         · exact hy1_nt3
         · exact hne_of_gt (hsep.1 _ (by simp))
       | r i =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos (And.intro hv_c.1 hv_c.2.1)] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left (And.intro hv_c.1 hv_c.2.1)] at hpc
         have hi : i = 1 ∨ i = 3 := by
           rcases hv_c.2.2 with rfl | hbrk
           · exact Or.inl rfl
@@ -2252,7 +2256,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
         · rw [← Option.some.inj hpc]; exact hne_of_gt (hsep.1 _ (by simp))
         · exact (hnr3 rfl).elim
       | s i =>
-        simp only [ValidVId] at hv_c; simp only [canonicalEmb, if_pos (And.intro hv_c.1 hv_c.2.1)] at hpc
+        simp only [ValidVId] at hv_c; simp only [canonicalEmb, ite_eq_left (And.intro hv_c.1 hv_c.2.1)] at hpc
         have hi : i = 2 ∨ i = 5 := by
           rcases hv_c.2.2 with rfl | hbrk
           · exact Or.inr rfl
@@ -2292,10 +2296,10 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
       simp only [Bool.or_eq_true, Bool.and_eq_true, vid_beq_iff, beq_iff_eq, decide_eq_true_eq,
         Int.ofNat_eq_natCast] at hre
       rcases hre with ⟨⟨rfl, _⟩, hcond⟩ | ⟨⟨rfl, _⟩, hcond⟩
-      · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpc
+      · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 ∧ h0 ≤ 5)] at hpc
         rw [← Option.some.inj hpa, ← Option.some.inj hpc]
         exact hne_of_gt (re_sep_sh B (by omega) (by omega) hbrk hfr ca hcond)
-      · simp only [canonicalEmb, if_pos (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpc
+      · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5)] at hpc
         rw [← Option.some.inj hpa, ← Option.some.inj hpc]
         exact hne_of_gt (re_sep_rhp1 B (by omega) (by omega) hbrk hfr ca hcond)
   have hfnf_one : ∀ (L R : Nat) (a c : VId) (pa pc : Plane),
@@ -2400,7 +2404,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
       have hpqt_u : isPQT u = true := by cases u <;> simp [StripState.baseSepPQT, isPQT] at hbase ⊢
       have hpqt_v : isPQT v = true := by cases v <;> simp [StripState.baseSepPQT, isPQT] at hbase ⊢
       exact hne_of_gt (B.baseSepPQT_sound hbase (hbase_eq u x hpqt_u hux) (hbase_eq v y hpqt_v hvy))
-    · rw [if_neg hbase] at hfb
+    · rw [ite_eq_right hbase] at hfb
       dsimp only at hfb
       split_ifs at hfb with hlemB hflat
       · cases hh0 : st.h with
@@ -2411,12 +2415,12 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
           | some sr =>
             rw [hh0, hsr] at hlemB; dsimp only at hlemB
             by_cases h23 : (h0 == 2 || h0 == 3) = true
-            · rw [if_pos h23] at hlemB
+            · rw [ite_eq_left h23] at hlemB
               have h23' : h0 = 2 ∨ h0 = 3 := by simpa [Bool.or_eq_true, beq_iff_eq] using h23
               rcases Bool.or_eq_true _ _ |>.mp hlemB with h1 | h2
               · exact hlemB_one h0 sr hh0 hsr h23' u v x y hu hv hux hvy h1
               · rw [dist_comm]; exact hlemB_one h0 sr hh0 hsr h23' v u y x hv hu hvy hux h2
-            · rw [if_neg h23] at hlemB; cases hlemB
+            · rw [ite_eq_right h23] at hlemB; cases hlemB
       · cases hfr_eq : st.flatRun with
         | none => rw [hfr_eq] at hflat; simp at hflat
         | some p =>
@@ -2434,7 +2438,7 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
                 | some sr =>
                   rw [hh0, hsr] at hbrk_r; dsimp only at hbrk_r
                   by_cases h23 : (h0 == 2 || h0 == 3) = true
-                  · rw [if_pos h23] at hbrk_r
+                  · rw [ite_eq_left h23] at hbrk_r
                     have h23' : h0 = 2 ∨ h0 = 3 := by simpa [Bool.or_eq_true, beq_iff_eq] using h23
                     have hbrk : B.hOpt = some h0 := hh_eq.symm.trans hh0
                     rcases Bool.or_eq_true _ _ |>.mp hbrk_r with hbr1 | hre_vu
@@ -2451,10 +2455,10 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
                               obtain ⟨L', R', hfr', _, _, hw_lat⟩ := geoInv_coord_emb G hw_c
                               rw [hfr_eq] at hfr'; rcases Prod.mk.inj (Option.some.inj hfr') with ⟨rfl, rfl⟩
                               rcases hmatch with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-                              · rw [hw_lat] at hux; simp only [canonicalEmb, if_pos (by omega : h0 ≤ 7)] at hvy
+                              · rw [hw_lat] at hux; simp only [canonicalEmb, ite_eq_left (by omega : h0 ≤ 7)] at hvy
                                 rw [← Option.some.inj hux, ← Option.some.inj hvy]
                                 exact hne_of_gt (pinL_sep_q B (by omega) (by omega) hbrk)
-                              · rw [hw_lat] at hvy; simp only [canonicalEmb, if_pos (by omega : h0 ≤ 7)] at hux
+                              · rw [hw_lat] at hvy; simp only [canonicalEmb, ite_eq_left (by omega : h0 ≤ 7)] at hux
                                 rw [← Option.some.inj hux, ← Option.some.inj hvy, dist_comm]
                                 exact hne_of_gt (pinL_sep_q B (by omega) (by omega) hbrk)
                           · simp only [Bool.and_eq_true, beq_iff_eq] at hpinR
@@ -2468,10 +2472,10 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
                               obtain ⟨L', R', hfr', _, _, hw_lat⟩ := geoInv_coord_emb G hw_c
                               rw [hfr_eq] at hfr'; rcases Prod.mk.inj (Option.some.inj hfr') with ⟨rfl, rfl⟩
                               rcases hmatch with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-                              · rw [hw_lat] at hux; simp only [canonicalEmb, if_pos (by omega : R + 1 ≤ 7)] at hvy
+                              · rw [hw_lat] at hux; simp only [canonicalEmb, ite_eq_left (by omega : R + 1 ≤ 7)] at hvy
                                 rw [← Option.some.inj hux, ← Option.some.inj hvy]
                                 exact hne_of_gt (pinR_sep_q B (by omega) (by omega) hbrk hfr)
-                              · rw [hw_lat] at hvy; simp only [canonicalEmb, if_pos (by omega : R + 1 ≤ 7)] at hux
+                              · rw [hw_lat] at hvy; simp only [canonicalEmb, ite_eq_left (by omega : R + 1 ≤ 7)] at hux
                                 rw [← Option.some.inj hux, ← Option.some.inj hvy, dist_comm]
                                 exact hne_of_gt (pinR_sep_q B (by omega) (by omega) hbrk hfr)
                         · simp only [Bool.and_eq_true, beq_iff_eq] at hD1
@@ -2495,15 +2499,15 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
                             have hsep_D1 : 1 < dist (B.rPt 4) (latPt (B.pPt (L : Int)) (B.eVec L) (3 - (L : Int), 3)) := by
                               rw [← hD1_thm.1 L hfr]; exact hD1_thm.2.1
                             rcases hmatch with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-                            · simp only [canonicalEmb, if_pos (by omega : 1 ≤ 4 ∧ 4 ≤ 5)] at hux
+                            · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ 4 ∧ 4 ≤ 5)] at hux
                               rw [hw_lat] at hvy; rw [← Option.some.inj hux, ← Option.some.inj hvy]
                               exact hne_of_gt hsep_D1
-                            · simp only [canonicalEmb, if_pos (by omega : 1 ≤ 4 ∧ 4 ≤ 5)] at hvy
+                            · simp only [canonicalEmb, ite_eq_left (by omega : 1 ≤ 4 ∧ 4 ≤ 5)] at hvy
                               rw [hw_lat] at hux; rw [← Option.some.inj hux, ← Option.some.inj hvy, dist_comm]
                               exact hne_of_gt hsep_D1
                       · exact hreSep_one L R h0 u v x y hfr_eq hfr hh0 h23' hux hvy hre_uv
                     · rw [dist_comm]; exact hreSep_one L R h0 v u y x hfr_eq hfr hh0 h23' hvy hux hre_vu
-                  · rw [if_neg h23] at hbrk_r; cases hbrk_r
+                  · rw [ite_eq_right h23] at hbrk_r; cases hbrk_r
             · exact hfnf_one L R u v x y hfr_eq hfr hux hvy hfnf_uv
           · rw [dist_comm]; exact hfnf_one L R v u y x hfr_eq hfr hvy hux hfnf_vu
       · rcases Bool.or_eq_true _ _ |>.mp hfb with h1 | h2
@@ -2512,8 +2516,8 @@ theorem geoInv_isSep_sound {M : MinimalCounterexample} {B : StripBreakData M} {b
   -- Top-level dispatch on `u == v` and `(st.getCoord u, st.getCoord v)`:
   dsimp only [StripState.isSep] at hsep
   by_cases huv_eq : (u == v) = true
-  · rw [if_pos huv_eq] at hsep; cases hsep
-  · rw [if_neg huv_eq] at hsep
+  · rw [ite_eq_left huv_eq] at hsep; cases hsep
+  · rw [ite_eq_right huv_eq] at hsep
     split at hsep
     · rename_i cu cv hcu hcv
       simp only [decide_eq_true_eq] at hsep
@@ -2690,7 +2694,7 @@ noncomputable def PostMergeInv.toDetailedSoundModel {M : MinimalCounterexample}
         rcases hc with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hh2, hsr⟩, heL⟩, heR⟩, hz2⟩, hz4⟩, hz5⟩, hsel3⟩, hsel4⟩, _⟩, hext3⟩, hext4⟩, _⟩, _⟩, _⟩, _⟩
         have hC : lemCProp := ⟨hh2, hsr, heL, heR, hz2, hz4, hz5, hsel3, hsel4, hext3, hext4⟩
         have ht34 : (VId.t 4 : VId) ≠ VId.t 3 := by intro h; cases h
-        simp only [extSetFn, dif_pos hC, if_pos rfl, if_neg ht34]
+        simp only [extSetFn, dite_eq_left hC, ite_eq_left rfl, ite_eq_right ht34]
         exact (hlemC_pad hC).choose_spec.choose_spec.2.2.2.2.2.2
     origin := orig
     e₁ := dirE

@@ -1,24 +1,26 @@
-import Erdos1066.Defs
-import Erdos1066.Pollack
-import Erdos1066.G11
-import Erdos1066.Upper6_19
-import Erdos1066.PachToth
-import Erdos1066.RhombusImpossibility
-import Erdos1066.Lower5_19_Analytic
-import Erdos1066.Lower5_19_CertData
-import Erdos1066.Lower5_19_Cert
-import Erdos1066.Lower5_19_CirclePack
-import Erdos1066.Lower5_19_Soundness
-import Erdos1066.Lower5_19_Intervals
-import Erdos1066.Lower5_19_PolygonalJordan
-import Erdos1066.Lower5_19_PolygonAngleSum
-import Erdos1066.Lower5_19_OuterFace
-import Erdos1066.Lower5_19_OuterStrip
-import Erdos1066.Lower5_19_StripBreak
-import Erdos1066.Lower5_19_ClassI
-import Erdos1066.Lower5_19_ClassII
-import Erdos1066.Lower5_19_LatticeFlank
-import Erdos1066.Lower5_19_Invariant
-import Erdos1066.Lower5_19_Preservation
-import Erdos1066.Lower5_19_Steps
-import Erdos1066.Lower5_19_Main
+module
+
+public import Erdos1066.Defs
+public import Erdos1066.Pollack
+public import Erdos1066.G11
+public import Erdos1066.Upper6_19
+public import Erdos1066.PachToth
+public import Erdos1066.RhombusImpossibility
+public import Erdos1066.Lower5_19_Analytic
+public import Erdos1066.Lower5_19_CertData
+public import Erdos1066.Lower5_19_Cert
+public import Erdos1066.Lower5_19_CirclePack
+public import Erdos1066.Lower5_19_Soundness
+public import Erdos1066.Lower5_19_Intervals
+public import Erdos1066.Lower5_19_PolygonalJordan
+public import Erdos1066.Lower5_19_PolygonAngleSum
+public import Erdos1066.Lower5_19_OuterFace
+public import Erdos1066.Lower5_19_OuterStrip
+public import Erdos1066.Lower5_19_StripBreak
+public import Erdos1066.Lower5_19_ClassI
+public import Erdos1066.Lower5_19_ClassII
+public import Erdos1066.Lower5_19_LatticeFlank
+public import Erdos1066.Lower5_19_Invariant
+public import Erdos1066.Lower5_19_Preservation
+public import Erdos1066.Lower5_19_Steps
+public import Erdos1066.Lower5_19_Main

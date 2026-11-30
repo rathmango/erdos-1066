@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # Frozen 912-Leaf Certificate Data for `g(n) ≥ ⌈5n/19⌉`
 

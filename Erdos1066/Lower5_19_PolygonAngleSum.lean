@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_PolygonalJordan
+module
+
+public import Erdos1066.Lower5_19_PolygonalJordan
+
+@[expose] public section
 
 /-!
 # Simple Polygon Angle-Sum Dichotomy, `argmin` Outer-Face Walk, and Chord Curvature Split
@@ -1237,9 +1241,9 @@ private def splitPolyRight (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
       let lift2 : Fin verts2.length → Fin P.verts.length :=
         fun c => if hc : c.val = 0 then i0 else ⟨k + c.val - 1, by omega⟩
       have hlift2_pos : ∀ c : Fin verts2.length, c.val ≠ 0 → lift2 c = ⟨k + c.val - 1, by omega⟩ := by
-        intro c hc; simp only [lift2, dif_neg hc]
+        intro c hc; simp only [lift2, dite_eq_right hc]
       have hlift2_0 : ∀ c : Fin verts2.length, c.val = 0 → lift2 c = i0 := by
-        intro c hc; simp only [lift2, dif_pos hc]
+        intro c hc; simp only [lift2, dite_eq_left hc]
       have hl2_inj : Function.Injective lift2 := by
         intro x y hxy
         by_cases hx : x.val = 0 <;> by_cases hy : y.val = 0
@@ -1653,7 +1657,7 @@ lemma splitPoly_exists (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
       apply Finset.sum_congr rfl
       intro j hj
       rw [Finset.mem_Ico] at hj
-      rw [dif_pos (by omega), dif_pos (by omega)]
+      rw [dite_eq_left (by omega), dite_eq_left (by omega)]
       exact hP1_mid ⟨j, by omega⟩ hj.1 hj.2
     have hP2_split : ∑ j ∈ Finset.range P₂.verts.length, (if h : j < P₂.verts.length then P₂.polyAngle ⟨j, h⟩ else 0) =
         P₂.polyAngle ⟨0, by omega⟩ + P₂.polyAngle ⟨1, by omega⟩ +
@@ -1668,7 +1672,7 @@ lemma splitPoly_exists (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
       · intro r hr; rw [Finset.mem_Ico] at hr
         exact ⟨r - k + 1, Finset.mem_Ico.mpr (by omega), by omega⟩
       · intro j hj; rw [Finset.mem_Ico] at hj
-        rw [dif_pos (by omega), dif_pos (by omega)]
+        rw [dite_eq_left (by omega), dite_eq_left (by omega)]
         exact hP2_mid ⟨j, by omega⟩ hj.1
     rw [hP_split, hP1_split, hP2_split]
     linarith [hang0_add, hangk_add]
@@ -1990,8 +1994,8 @@ lemma exists_ccw_diagonal_split (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
         · norm_num
     have hlam_lt1 : lam < 1 := by
       rcases hout with hs | ht
-      · exact lt_of_le_of_lt (min_le_left _ _) (by dsimp only [lamS]; rw [if_pos hs, div_lt_one (by linarith)]; linarith)
-      · exact lt_of_le_of_lt (min_le_right _ _) (by dsimp only [lamT]; rw [if_pos ht, div_lt_one (by linarith)]; linarith)
+      · exact lt_of_le_of_lt (min_le_left _ _) (by dsimp only [lamS]; rw [ite_eq_left hs, div_lt_one (by linarith)]; linarith)
+      · exact lt_of_le_of_lt (min_le_right _ _) (by dsimp only [lamT]; rw [ite_eq_left ht, div_lt_one (by linarith)]; linarith)
     let y : Plane := (1 - lam) • z + lam • u
     have hy_ej : y ∈ closedSeg (R.v j) (R.v (R.next j)) :=
       hseg_sub ⟨lam, le_of_lt hlam_pos, le_of_lt hlam_lt1, rfl⟩
@@ -2000,7 +2004,7 @@ lemma exists_ccw_diagonal_split (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
       by_cases hs : sb u < 0
       · have hle : lam ≤ sb z / (sb z - sb u) := by
           calc lam ≤ lamS := min_le_left _ _
-            _ = sb z / (sb z - sb u) := by simp only [lamS, if_pos hs]
+            _ = sb z / (sb z - sb u) := by simp only [lamS, ite_eq_left hs]
         have hmul : lam * (sb z - sb u) ≤ sb z := (le_div_iff₀ (by linarith)).mp hle
         linarith
       · push Not at hs; exact convex_comb_nonneg (le_of_lt hsz) hs (le_of_lt hlam_pos) (le_of_lt hlam_lt1)
@@ -2009,7 +2013,7 @@ lemma exists_ccw_diagonal_split (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
       by_cases ht : tb u < 0
       · have hle : lam ≤ tb z / (tb z - tb u) := by
           calc lam ≤ lamT := min_le_right _ _
-            _ = tb z / (tb z - tb u) := by simp only [lamT, if_pos ht]
+            _ = tb z / (tb z - tb u) := by simp only [lamT, ite_eq_left ht]
         have hmul : lam * (tb z - tb u) ≤ tb z := (le_div_iff₀ (by linarith)).mp hle
         linarith
       · push Not at ht; exact convex_comb_nonneg (le_of_lt htz) ht (le_of_lt hlam_pos) (le_of_lt hlam_lt1)
@@ -2021,14 +2025,14 @@ lemma exists_ccw_diagonal_split (P : SimplePoly) (hm4 : 4 ≤ P.verts.length)
       · left; dsimp only [y]; rw [hsb_aff]
         have hle' : lam = lamS := hlam_eq
         have hs : sb u < 0 := by
-          by_contra h; dsimp only [lamS] at hle'; rw [if_neg h] at hle'; linarith
-        rw [hle']; dsimp only [lamS]; rw [if_pos hs]
+          by_contra h; dsimp only [lamS] at hle'; rw [ite_eq_right h] at hle'; linarith
+        rw [hle']; dsimp only [lamS]; rw [ite_eq_left hs]
         field_simp [show sb z - sb u ≠ 0 by linarith]; ring
       · right; dsimp only [y]; rw [htb_aff]
         have hle' : lam = lamT := hlam_eq
         have ht : tb u < 0 := by
-          by_contra h; dsimp only [lamT] at hle'; rw [if_neg h] at hle'; linarith
-        rw [hle']; dsimp only [lamT]; rw [if_pos ht]
+          by_contra h; dsimp only [lamT] at hle'; rw [ite_eq_right h] at hle'; linarith
+        rw [hle']; dsimp only [lamT]; rw [ite_eq_left ht]
         field_simp [show tb z - tb u ≠ 0 by linarith]; ring
     exact hno_hit_legs j hj1 hjl y hy_ej hsy_nn hty_nn hfy_lt1 hy_zero
   -- Unified open sub-triangle lemma: for ANY `c* ∈ (0, 1]` with `∀ j ∈ S, c* ≤ fb (R.v j)`,

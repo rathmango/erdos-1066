@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_ClassI
-import Erdos1066.Lower5_19_Intervals
+module
+
+public import Erdos1066.Lower5_19_ClassI
+public import Erdos1066.Lower5_19_Intervals
+
+@[expose] public section
 
 /-!
 # Pillar II (Class II Compact Strictly-Interior Lemmas on `StripBreakData M`)

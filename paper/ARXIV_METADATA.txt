@@ -17,7 +17,7 @@ cs.LO (Logic in Computer Science)
 52C10, 05C69 (Primary); 05C10, 68V20 (Secondary)
 
 ## Comments
-Self-contained proof with 4 vector figures, 2 appendices, frozen 912-leaf certificate, 50-digit outward-rounded interval certifier, standalone verifier, and complete end-to-end sorry-free pure-kernel Lean 4 (v4.33.1) formalization (24 modules, standard kernel axioms only) available at https://github.com/rathmango/erdos-1066
+Self-contained proof with 4 vector figures, 2 appendices, frozen 912-leaf certificate, 50-digit outward-rounded interval certifier, standalone verifier, and complete end-to-end sorry-free pure-kernel Lean 4 (v4.35.0, Palomar-compatible) formalization (24 proof modules, standard kernel axioms only) available at https://github.com/rathmango/erdos-1066
 
 ## License
 arXiv.org perpetual, non-exclusive license to distribute

@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_PolygonAngleSum
-import Erdos1066.Lower5_19_Soundness
+module
+
+public import Erdos1066.Lower5_19_PolygonAngleSum
+public import Erdos1066.Lower5_19_Soundness
+
+@[expose] public section
 
 /-!
 # Rotation-System `argmin` Outer-Face Walk, `(O1)`–`(O3)`, and Zero-Subgraph Chord Curvature Split
@@ -372,7 +376,7 @@ lemma nextOuterVert_spec {X : Finset Plane} {u v : Plane}
     ∀ z ∈ unitNbs X v, z ≠ u →
       ccwAngle (dirVec v u) (dirVec v w) ≤ ccwAngle (dirVec v u) (dirVec v z) := by
   dsimp only [nextOuterVert]
-  rw [dif_pos hne]
+  rw [dite_eq_left hne]
   have hspec := Classical.choose_spec (Finset.exists_min_image ((unitNbs X v).erase u)
     (fun w => ccwAngle (dirVec v u) (dirVec v w)) hne)
   have hmem := Finset.mem_erase.mp hspec.1
@@ -573,7 +577,7 @@ theorem exists_outer_boundary (X : Finset Plane) (hXne : X.Nonempty)
           rw [Real.cos_two_pi_sub] at this; linarith
       · left
         have h1 : unitAngle w = Real.pi / 2 := by
-          unfold unitAngle; rw [if_pos (le_of_lt hy'), hx0, Real.arccos_zero]
+          unfold unitAngle; rw [ite_eq_left (le_of_lt hy'), hx0, Real.arccos_zero]
         linarith
     unfold ccwAngle; rw [hwW_ang]
     rcases hang with h1 | h2 <;> split_ifs <;> constructor <;> linarith [Real.pi_pos]
@@ -1696,14 +1700,14 @@ theorem chord_curvature_bound {X : Finset Plane}
         · intro j hj; rcases Finset.mem_Ioo.mp hj with ⟨hja, hjb⟩
           have hjm : j < m := by omega
           have hjar : a + (j - a) < m := by omega
-          rw [dif_pos hjm, dif_pos hjar]
+          rw [dite_eq_left hjm, dite_eq_left hjar]
           have hja_eq : (⟨a + (j - a), hjar⟩ : Fin m) = ⟨j, hjm⟩ := by ext; dsimp only; omega
           rw [hja_eq]
       rw [hrew]
       refine Finset.sum_le_sum fun r hr => ?_
       rcases Finset.mem_Ico.mp hr with ⟨hr1, hrk⟩
       have har_lt : a + r < m := by omega
-      rw [dif_pos har_lt, dif_pos (show r < Q₁.verts.length by omega)]
+      rw [dite_eq_left har_lt, dite_eq_left (show r < Q₁.verts.length by omega)]
       exact hQ1_ang_mid r hr1 hrk
     linarith
   -- Cancel `π / 3 > 0` and rewrite `((deg - 1 : ℕ) : ℝ) = (deg : ℝ) - 1` using `deg ≥ 1` on `C`!
@@ -1738,7 +1742,7 @@ theorem chord_curvature_bound {X : Finset Plane}
     refine Finset.sum_congr rfl fun j hj => ?_
     rcases Finset.mem_Ioo.mp hj with ⟨hja, hjb⟩
     have hjm : j < m := by omega
-    rw [dif_pos hjm, dif_pos hjm, Nat.cast_sub (hdeg_pos j hj hjm), Nat.cast_one]
+    rw [dite_eq_left hjm, dite_eq_left hjm, Nat.cast_sub (hdeg_pos j hj hjm), Nat.cast_one]
   have hnat_real : ((∑ j ∈ Finset.Ioo a b,
       if h : j < m then (unitNbs X (C.poly.v ⟨j, h⟩)).card else 0) + 2 : ℝ) ≤
       (4 * (b - a - 1) : ℕ) := by
@@ -1779,13 +1783,13 @@ theorem no_chord_of_at_most_one_deg3 {X : Finset Plane}
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun j hj => ?_
       have hjm : j < C.poly.verts.length := by rcases Finset.mem_Ioo.mp hj with ⟨_, hjb⟩; omega
-      rw [dif_pos hjm]
+      rw [dite_eq_left hjm]
       have hd3 := hdeg3 j hj hjm
       by_cases h3 : (unitNbs X (C.poly.v ⟨j, hjm⟩)).card = 3
-      · have hmem : j ∈ S3 := Finset.mem_filter.mpr ⟨hj, by rw [dif_pos hjm]; exact h3⟩
-        rw [if_pos hmem]; omega
-      · have hnot : j ∉ S3 := fun h => h3 (by have := (Finset.mem_filter.mp h).2; rwa [dif_pos hjm] at this)
-        rw [if_neg hnot]; omega
+      · have hmem : j ∈ S3 := Finset.mem_filter.mpr ⟨hj, by rw [dite_eq_left hjm]; exact h3⟩
+        rw [ite_eq_left hmem]; omega
+      · have hnot : j ∉ S3 := fun h => h3 (by have := (Finset.mem_filter.mp h).2; rwa [dite_eq_left hjm] at this)
+        rw [ite_eq_right hnot]; omega
     have hcard3 : ∑ j ∈ S, (if j ∈ S3 then 1 else 0) = S3.card := by
       rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_one]
       congr 1; ext j; simp only [Finset.mem_filter, S3]; tauto
@@ -1806,7 +1810,7 @@ theorem no_chord_span2_of_deg_ge3 {X : Finset Plane}
   have hcb := chord_curvature_bound hX C (a := a) (b := a + 2) (by omega) ha (by omega) (by omega) hchord
   have hIoo : Finset.Ioo a (a + 2) = {a + 1} := by
     ext j; simp only [Finset.mem_Ioo, Finset.mem_singleton]; omega
-  rw [hIoo, Finset.sum_singleton, dif_pos (show a + 1 < C.poly.verts.length by omega)] at hcb
+  rw [hIoo, Finset.sum_singleton, dite_eq_left (show a + 1 < C.poly.verts.length by omega)] at hcb
   omega
 
 end Erdos1066.Lower5_19.OuterFace

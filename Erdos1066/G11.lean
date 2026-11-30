@@ -1,5 +1,9 @@
-import Erdos1066.Pollack
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+module
+
+public import Erdos1066.Pollack
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+
+@[expose] public section
 
 /-!
 # Pfender's 11-Vertex 4-Chromatic Penny Graph `G₁₁`
@@ -102,11 +106,11 @@ theorem g11_dist_ge_one {i j : Fin 11} (hij : i ≠ j) :
   set B := (g11DistSqCoeff i j).2
   have h144 : (144 : ℝ) ≤ (A : ℝ) + (B : ℝ) * Real.sqrt 33 := by
     by_cases hB : 0 ≤ B
-    · rw [if_pos hB] at hcert
+    · rw [ite_eq_left hB] at hcert
       have hcr : (0 : ℝ) ≤ 1000 * ((A : ℝ) - 144) + 5744 * (B : ℝ) := by exact_mod_cast hcert
       have hBr : (0 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB
       nlinarith
-    · rw [if_neg hB] at hcert
+    · rw [ite_eq_right hB] at hcert
       have hcr : (0 : ℝ) ≤ 1000 * ((A : ℝ) - 144) + 5745 * (B : ℝ) := by exact_mod_cast hcert
       have hBr : (B : ℝ) < 0 := by exact_mod_cast (not_le.mp hB)
       nlinarith

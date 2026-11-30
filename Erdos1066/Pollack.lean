@@ -1,8 +1,12 @@
-import Erdos1066.Defs
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
+module
+
+public import Erdos1066.Defs
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # Pollack's `n / 4` Lower Bound for Penny Graphs (Zero-Topology Elementary Proof)

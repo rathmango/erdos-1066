@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_Preservation
+module
+
+public import Erdos1066.Lower5_19_Preservation
+
+@[expose] public section
 
 /-!
 # Pillar III (Part 3b): Soundness of `initState`, `commitLatticeStep`, `applyD2Step`, & Trace Replay
@@ -89,8 +93,8 @@ lemma basicInv_addVert {st : StripState} (B : BasicInv st) (v : VId) (cap : Nat)
     BasicInv (st.addVert v cap) := by
   dsimp only [StripState.addVert]
   by_cases hv : st.hasVert v = true
-  · rw [if_pos hv]; exact basicInv_minExt B v cap
-  · rw [if_neg hv]
+  · rw [ite_eq_left hv]; exact basicInv_minExt B v cap
+  · rw [ite_eq_right hv]
     have hv_not : v ∉ st.verts := fun hm => hv ((hasVert_iff st v).mpr hm)
     have hhv_mono : ∀ u, st.hasVert u = true →
         ({ st with verts := v :: st.verts, ext := (v, cap) :: st.ext } : StripState).hasVert u = true := by
@@ -119,8 +123,8 @@ lemma basicInv_addSel {st : StripState} (B : BasicInv st) {v : VId} (hv : st.has
     BasicInv (st.addSel v) := by
   dsimp only [StripState.addSel]
   by_cases hs : st.isSel v = true
-  · rw [if_pos hs]; exact B
-  · rw [if_neg hs]
+  · rw [ite_eq_left hs]; exact B
+  · rw [ite_eq_right hs]
     have hnot : v ∉ st.sel := fun hm => hs ((isSel_iff st v).mpr hm)
     refine ⟨B.verts_nodup, List.nodup_cons.mpr ⟨hnot, B.sel_nodup⟩, ?_,
       B.edges_sub, B.edges_irrefl, B.ext_nodup, B.ext_keys,
@@ -136,8 +140,8 @@ lemma basicInv_addEdge {st : StripState} (B : BasicInv st) {u v : VId}
     BasicInv (st.addEdge u v) := by
   dsimp only [StripState.addEdge]
   by_cases hc : (u == v || st.hasEdge u v) = true
-  · rw [if_pos hc]; exact B
-  · rw [if_neg hc]
+  · rw [ite_eq_left hc]; exact B
+  · rw [ite_eq_right hc]
     have hne : u ≠ v := fun h => hc (by simp [h, (vid_beq_iff v v).mpr rfl])
     refine ⟨B.verts_nodup, B.sel_nodup, B.sel_sub, ?_, ?_,
       B.ext_nodup, B.ext_keys, B.v2c_nodup_fst, B.v2c_nodup_snd, B.v2c_sub⟩
@@ -433,13 +437,13 @@ private lemma canonicalEmb_rName {M : MinimalCounterexample} (B : StripBreakData
   unfold rName
   by_cases hi1 : i = 1
   · subst hi1; simp [canonicalEmb]
-  · rw [if_neg (by simp [hi1])]
+  · rw [ite_eq_right (by simp [hi1])]
     by_cases hbrk : B.hOpt = some (i - 1)
-    · rw [if_pos (by simp [hbrk])]; simp [canonicalEmb, h1, h5]
-    · rw [if_neg (by simp [hbrk])]
+    · rw [ite_eq_left (by simp [hbrk])]; simp [canonicalEmb, h1, h5]
+    · rw [ite_eq_right (by simp [hbrk])]
       have htd : isTDef B.hOpt (i - 1) = true := by
         simp [isTDef]; refine ⟨⟨by omega, by omega⟩, hbrk⟩
-      simp only [canonicalEmb, if_pos htd]
+      simp only [canonicalEmb, ite_eq_left htd]
       have hnb := (B.nonbreak_eq_tPt (i := i - 1) (by omega) (by omega) hbrk).2
       rw [show i - 1 + 1 = i by omega] at hnb
       rw [hnb]
@@ -450,13 +454,13 @@ private lemma canonicalEmb_sName {M : MinimalCounterexample} (B : StripBreakData
   unfold sName
   by_cases hi5 : i = 5
   · subst hi5; simp [canonicalEmb]
-  · rw [if_neg (by simp [hi5])]
+  · rw [ite_eq_right (by simp [hi5])]
     by_cases hbrk : B.hOpt = some i
-    · rw [if_pos (by simp [hbrk])]; simp [canonicalEmb, h1, h5]
-    · rw [if_neg (by simp [hbrk])]
+    · rw [ite_eq_left (by simp [hbrk])]; simp [canonicalEmb, h1, h5]
+    · rw [ite_eq_right (by simp [hbrk])]
       have htd : isTDef B.hOpt i = true := by
         simp [isTDef]; refine ⟨⟨by omega, by omega⟩, hbrk⟩
-      simp only [canonicalEmb, if_pos htd]
+      simp only [canonicalEmb, ite_eq_left htd]
       rw [(B.nonbreak_eq_tPt h1 (by omega) hbrk).1]
 
 private lemma isTDef_iff (h : Option Nat) (i : Nat) :
@@ -477,20 +481,20 @@ private lemma rName_valid (h : Option Nat) {i : Nat} (h1 : 1 ≤ i) (h5 : i ≤ 
   unfold rName
   by_cases hi1 : i = 1
   · subst hi1; simp [BaseValidVId]
-  · rw [if_neg (by simp [hi1])]
+  · rw [ite_eq_right (by simp [hi1])]
     by_cases hbrk : h = some (i - 1)
-    · rw [if_pos (by simp [hbrk])]; exact ⟨h1, h5, Or.inr hbrk⟩
-    · rw [if_neg (by simp [hbrk])]; exact (isTDef_iff h (i - 1)).mpr ⟨by omega, by omega, hbrk⟩
+    · rw [ite_eq_left (by simp [hbrk])]; exact ⟨h1, h5, Or.inr hbrk⟩
+    · rw [ite_eq_right (by simp [hbrk])]; exact (isTDef_iff h (i - 1)).mpr ⟨by omega, by omega, hbrk⟩
 
 private lemma sName_valid (h : Option Nat) {i : Nat} (h1 : 1 ≤ i) (h5 : i ≤ 5) :
     BaseValidVId h (sName h i) := by
   unfold sName
   by_cases hi5 : i = 5
   · subst hi5; simp [BaseValidVId]
-  · rw [if_neg (by simp [hi5])]
+  · rw [ite_eq_right (by simp [hi5])]
     by_cases hbrk : h = some i
-    · rw [if_pos (by simp [hbrk])]; exact ⟨h1, h5, Or.inr hbrk⟩
-    · rw [if_neg (by simp [hbrk])]; exact (isTDef_iff h i).mpr ⟨by omega, by omega, hbrk⟩
+    · rw [ite_eq_left (by simp [hbrk])]; exact ⟨h1, h5, Or.inr hbrk⟩
+    · rw [ite_eq_right (by simp [hbrk])]; exact (isTDef_iff h i).mpr ⟨by omega, by omega, hbrk⟩
 
 /-- Structural + metadata + vertex/edge/ext characterization of `initSt1`. -/
 private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {b : BucketId}
@@ -602,13 +606,13 @@ private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {
         · rw [hih.2.2.2.2 (.p (Int.ofNat i)) ((hasVert_addVert ..).mpr (Or.inl rfl))
               (fun j hj hja => by injection hja with h'; exact hnd.1 (Int.ofNat.inj h'.symm ▸ hj))]
           exact (getExt_addVert hB.ext_nodup hB.ext_keys (.p (Int.ofNat i)) 0 (.p (Int.ofNat i)) ((hasVert_addVert ..).mpr (Or.inl rfl))).trans
-            (by rw [if_pos rfl, if_neg (by rw [ha_fresh]; simp)])
+            (by rw [ite_eq_left rfl, ite_eq_right (by rw [ha_fresh]; simp)])
         · exact hih.2.2.2.1 i hi'
       · intro u hus hu
         have hu' : (s.addVert (.p (Int.ofNat a)) 0).hasVert u = true := (hasVert_addVert ..).mpr (Or.inr hus)
         rw [hih.2.2.2.2 u hu' (fun i hi => hu i (List.mem_cons_of_mem a hi))]
         exact (getExt_addVert hB.ext_nodup hB.ext_keys (.p (Int.ofNat a)) 0 u hu').trans
-          (by rw [if_neg (hu a (List.mem_cons_self ..))])
+          (by rw [ite_eq_right (hu a (List.mem_cons_self ..))])
   -- Fold over `List.range 8` for `q 0..7`
   have hfold_q : ∀ (l : List Nat) (s : StripState),
       BasicInv s → (∀ i ∈ l, s.hasVert (.q i) = false) → l.Nodup →
@@ -669,13 +673,13 @@ private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {
         · rw [hih.2.2.2.2 (.q i) ((hasVert_addVert ..).mpr (Or.inl rfl))
               (fun j hj hja => by injection hja with h'; exact hnd.1 (h' ▸ hj))]
           exact (getExt_addVert hB.ext_nodup hB.ext_keys (.q i) ca (.q i) ((hasVert_addVert ..).mpr (Or.inl rfl))).trans
-            (by rw [if_pos rfl, if_neg (by rw [ha_fresh]; simp)])
+            (by rw [ite_eq_left rfl, ite_eq_right (by rw [ha_fresh]; simp)])
         · exact hih.2.2.2.1 i hi'
       · intro u hus hu
         have hu' : (s.addVert (.q a) ca).hasVert u = true := (hasVert_addVert ..).mpr (Or.inr hus)
         rw [hih.2.2.2.2 u hu' (fun i hi => hu i (List.mem_cons_of_mem a hi))]
         exact (getExt_addVert hB.ext_nodup hB.ext_keys (.q a) ca u hu').trans
-          (by rw [if_neg (hu a (List.mem_cons_self ..))])
+          (by rw [ite_eq_right (hu a (List.mem_cons_self ..))])
   -- Instantiate `sA1`, `sA2`, `sA`:
   have hA1 := hfold_p (List.range 8) sA0 hBA0
     (fun i hi => by
@@ -740,13 +744,13 @@ private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [hA.2.2.2.2 (.p (-1)) ((hA2_hv _).mpr ⟨-1, by omega, by omega, rfl⟩) (fun _ _ h => nomatch h),
           getExt_addVert hA1.1.ext_nodup hA1.1.ext_keys (.p 8) 4 (.p (-1)) ((hA2_hv _).mpr ⟨-1, by omega, by omega, rfl⟩),
-          if_neg (by decide),
+          ite_eq_right (by decide),
           hA1.2.2.2.2 (.p (-1)) ((hasVert_addVert ..).mpr (Or.inl rfl)) (fun i _ h => by injection h with h'; change (-1 : Int) = (i : Int) at h'; omega)]
       simp [sA0, initSt0, StripState.addVert, StripState.hasVert, StripState.getExt, vid_beq_self]
     · intro i hi
       rw [hA.2.2.2.2 (.p (Int.ofNat i)) ((hA2_hv _).mpr ⟨(i : Int), by omega, by omega, rfl⟩) (fun _ _ h => nomatch h),
           getExt_addVert hA1.1.ext_nodup hA1.1.ext_keys (.p 8) 4 (.p (Int.ofNat i)) ((hA2_hv _).mpr ⟨(i : Int), by omega, by omega, rfl⟩),
-          if_neg (by intro h; injection h with h'; change (i : Int) = 8 at h'; omega),
+          ite_eq_right (by intro h; injection h with h'; change (i : Int) = 8 at h'; omega),
           hA1.2.2.2.1 i (List.mem_range.mpr (by omega))]
     · rw [hA.2.2.2.1 0 (List.mem_range.mpr (by omega))]; rfl
     · intro i h1 h5; rw [hA.2.2.2.1 i (List.mem_range.mpr (by omega))]; simp [h1, h5]
@@ -934,7 +938,7 @@ private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {
       have ha6 : a ≤ 6 := hl a (List.mem_cons_self ..)
       simp only [List.foldl_cons]
       by_cases hza : z0 z (a + 1) = true
-      · rw [if_pos hza]
+      · rw [ite_eq_left hza]
         have hq1 : s.hasVert (.q a) = true := (hvs _).mpr ((hA_hv _).mpr (Or.inr ⟨a, by omega, rfl⟩))
         have hq2 : s.hasVert (.q (a + 1)) = true := (hvs _).mpr ((hA_hv _).mpr (Or.inr ⟨a + 1, by omega, rfl⟩))
         have hf := addEdge_fields s (.q a) (.q (a + 1))
@@ -968,7 +972,7 @@ private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {
         · intro k hk hzk; rcases List.mem_cons.mp hk with rfl | hk'
           · exact hih.2.2.1 _ _ ((hasEdge_addEdge ..).mpr (Or.inl ⟨by intro he; injection he with h'; omega, Or.inl ⟨rfl, rfl⟩⟩))
           · exact hih.2.2.2.1 k hk' hzk
-      · rw [if_neg hza]
+      · rw [ite_eq_right hza]
         have hih := ih s (fun k hk => hl k (List.mem_cons_of_mem a hk)) hB hvs hE
         refine ⟨hih.1, hih.2.1, hih.2.2.1, ?_, hih.2.2.2.2⟩
         intro k hk hzk; rcases List.mem_cons.mp hk with rfl | hk'
@@ -1166,9 +1170,9 @@ private lemma initSt1_props {M : MinimalCounterexample} {B : StripBreakData M} {
         have hu2 : s2.hasVert u = true := (hasVert_addVert ..).mpr (Or.inr hu1)
         have hu4 : s4.hasVert u = true := (hv4 u).mpr (Or.inl hus)
         rw [hih.2.2.2.1 u hu4 huPQ, hext4, getExt_addVert hB1.ext_nodup hB1.ext_keys sn 5 u hu2,
-            if_neg (fun heq => by rw [heq, hsn_notPQ] at huPQ; cases huPQ),
+            ite_eq_right (fun heq => by rw [heq, hsn_notPQ] at huPQ; cases huPQ),
             getExt_addVert hB.ext_nodup hB.ext_keys rn 5 u hu1,
-            if_neg (fun heq => by rw [heq, hrn_notPQ] at huPQ; cases huPQ)]
+            ite_eq_right (fun heq => by rw [heq, hrn_notPQ] at huPQ; cases huPQ)]
       · intro k hk; rcases List.mem_cons.mp hk with rfl | hk'
         · refine ⟨hih.2.2.2.2.2.2.1 _ _ ?_, hih.2.2.2.2.2.2.1 _ _ ?_⟩
           · dsimp only [s4, s3]; rw [hasEdge_addEdge]; right; rw [hasEdge_addEdge]; left; exact ⟨hrn_ne_q, Or.inl ⟨rfl, rfl⟩⟩
@@ -1376,7 +1380,7 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
       set i := a + 1
       simp only [List.foldl_cons]
       by_cases htd : isTDef h i = true
-      · rw [if_neg (by dsimp only [i] at htd; simp [htd])]
+      · rw [ite_eq_right (by dsimp only [i] at htd; simp [htd])]
         have hti_v : s.hasVert (.t i) = true := (hvs _).mpr htd
         -- Step 1 (`sa`): left edge to `.t i`
         set sa := if isTDef h (i - 1) then
@@ -1394,9 +1398,9 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
             (∀ u j, sa.hasEdge u (.t j) = true → isRS u = true → u = .r j ∨ u = .s (j + 1)) := by
           dsimp only [sa]
           by_cases htm : isTDef h (i - 1) = true
-          · rw [if_pos htm]
+          · rw [ite_eq_left htm]
             by_cases hzz : (z0 z i && z0 z (i + 1)) = true
-            · rw [if_pos hzz]
+            · rw [ite_eq_left hzz]
               have hzz' := Bool.and_eq_true _ _ |>.mp hzz
               have htm_v : s.hasVert (.t (i - 1)) = true := (hvs _).mpr htm
               have hτi : B.tau1 i = 0 := (B.z0_iff i (by omega) (by omega)).mp (hz ▸ hzz'.1)
@@ -1418,16 +1422,16 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
                 · simp [isRS] at huRS
                 · simp [isRS] at huRS
                 · exact hrs u j h0 huRS
-            · rw [if_neg hzz]
+            · rw [ite_eq_right hzz]
               refine ⟨hB, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
                 fun _ _ he => he, fun _ h1 h2 => (hzz (by simp [h1, h2])).elim,
                 fun hf => (by cases htm.symm.trans hf), hE, hrs⟩
-          · rw [if_neg htm]
+          · rw [ite_eq_right htm]
             have htm_f : isTDef h (i - 1) = false := by cases hc : isTDef h (i - 1); rfl; exact (htm hc).elim
             have hrn_eq : rName h i = .r i := by
               unfold rName; by_cases hi1 : i = 1
               · rw [hi1]; simp
-              · rw [if_neg (by simp [hi1])]
+              · rw [ite_eq_right (by simp [hi1])]
                 have hbrk : h = some (i - 1) := by
                   by_contra hnb; exact htm ((isTDef_iff h (i - 1)).mpr ⟨by omega, by omega, hnb⟩)
                 simp [hbrk]
@@ -1464,9 +1468,9 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
             (∀ u j, sb.hasEdge u (.t j) = true → isRS u = true → u = .r j ∨ u = .s (j + 1)) := by
           dsimp only [sb]
           by_cases htp : isTDef h (i + 1) = true
-          · rw [if_pos htp]
+          · rw [ite_eq_left htp]
             by_cases hzz : (z0 z (i + 1) && z0 z (i + 2)) = true
-            · rw [if_pos hzz]
+            · rw [ite_eq_left hzz]
               have hzz' := Bool.and_eq_true _ _ |>.mp hzz
               have htp_v : sa.hasVert (.t (i + 1)) = true := (hsa_vs _).mpr htp
               have hτ1 : B.tau1 (i + 1) = 0 := (B.z0_iff (i + 1) (by omega) (by omega)).mp (hz ▸ hzz'.1)
@@ -1487,15 +1491,15 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
                 · simp [isRS] at huRS
                 · simp [isRS] at huRS
                 · exact hsa_B.2.2.2.2.2.2 u j h0 huRS
-            · rw [if_neg hzz]
+            · rw [ite_eq_right hzz]
               refine ⟨hsa_B.1, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
                 fun _ _ he => he, fun _ h1 h2 => (hzz (by simp [h1, h2])).elim,
                 fun hf => (by cases htp.symm.trans hf), hsa_B.2.2.2.2.2.1, hsa_B.2.2.2.2.2.2⟩
-          · rw [if_neg htp]
+          · rw [ite_eq_right htp]
             have hsn_eq : sName h (i + 1) = .s (i + 1) := by
               unfold sName; by_cases hi4 : i = 4
               · rw [hi4]; simp
-              · rw [if_neg (by simp; omega)]
+              · rw [ite_eq_right (by simp; omega)]
                 have hbrk : h = some (i + 1) := by
                   by_contra hnb; exact htp ((isTDef_iff h (i + 1)).mpr ⟨by omega, by omega, hnb⟩)
                 simp [hbrk]
@@ -1531,7 +1535,7 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
           hsb_B.2.1.2.2.2.2.2.2.2.2.2.2.2.2.2.1.trans hsa_B.2.1.2.2.2.2.2.2.2.2.2.2.2.2.2.1
         have hsc_ti : sc.getExt (.t i) = 2 := by
           rw [getExt_setExt hsb_B.1.ext_nodup hsb_B.1.ext_keys (.t i) 2 (.t i) ((hsb_vs _).mpr htd),
-              if_pos rfl]
+              ite_eq_left rfl]
         refine ⟨hih_B, ?_, ?_, ?_, ?_, fun u v he => hih_mono u v (hmono u v he), ?_, hih_E, hih_rs⟩
         · exact ⟨hih_m.1.trans (hsb_B.2.1.1.trans hsa_B.2.1.1),
             hih_m.2.1.trans (hsb_B.2.1.2.1.trans hsa_B.2.1.2.1),
@@ -1551,7 +1555,7 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
           rw [hih_nonT u huT]
           by_cases huv : sb.hasVert u = true
           · rw [getExt_setExt hsb_B.1.ext_nodup hsb_B.1.ext_keys (.t i) 2 u huv,
-                if_neg (fun heq => by rw [heq] at huT; cases huT)]
+                ite_eq_right (fun heq => by rw [heq] at huT; cases huT)]
             simp [StripState.getExt, hsb_ext]
           · have hnot : ∀ p ∈ sb.ext, p.1 ≠ u := fun p hp hpe => huv ((hsb_B.1.ext_keys u).mp ⟨p, hp, hpe⟩)
             have hsc_e : sc.getExt u = 0 := by
@@ -1576,7 +1580,7 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
           · subst hji; exact hsc_ti
           · by_cases hvj : sb.hasVert (.t j) = true
             · rw [getExt_setExt hsb_B.1.ext_nodup hsb_B.1.ext_keys (.t i) 2 (.t j) hvj,
-                  if_neg (fun h => hji (by injection h))]
+                  ite_eq_right (fun h => hji (by injection h))]
               simpa [StripState.getExt, hsb_ext] using hj
             · exfalso
               have hnot : ∀ p ∈ sb.ext, p.1 ≠ .t j := fun p hp hpe => hvj ((hsb_B.1.ext_keys (.t j)).mp ⟨p, hp, hpe⟩)
@@ -1595,7 +1599,7 @@ private lemma initSt2_props {M : MinimalCounterexample} {B : StripBreakData M} {
               fun h1 h2 h3 => hih_mono _ _ (hsb_B.2.2.2.1 h1 h2 h3),
               fun h1 => hih_mono _ _ (hsb_B.2.2.2.2.1 h1)⟩
           · exact hih_tedges k hk' htk
-      · rw [if_pos (by dsimp only [i] at htd; simp [htd])]
+      · rw [ite_eq_left (by dsimp only [i] at htd; simp [htd])]
         have hih := ih s (fun k hk => hl k (List.mem_cons_of_mem a hk)) hB hvs hE hrs
         rcases hih with ⟨hih_B, hih_m, hih_nonT, hih_keepT, hih_t2, hih_mono, hih_tedges, hih_E, hih_rs⟩
         refine ⟨hih_B, hih_m, hih_nonT, hih_keepT, ?_, hih_mono, ?_, hih_E, hih_rs⟩
@@ -1672,7 +1676,7 @@ private lemma initSt3_props {M : MinimalCounterexample} {B : StripBreakData M} {
       intro s hB hsub
       simp only [List.foldl_cons]
       by_cases hskip : (isRS a || a == VId.p 8 || a == VId.q 7) = true
-      · rw [if_pos hskip]
+      · rw [ite_eq_left hskip]
         have hih := ih s hB (fun v hv => hsub v (List.mem_cons_of_mem a hv))
         refine ⟨hih.1, hih.2.1, fun u => ?_⟩
         rw [hih.2.2 u]; simp only [List.mem_cons]
@@ -1689,7 +1693,7 @@ private lemma initSt3_props {M : MinimalCounterexample} {B : StripBreakData M} {
             · exact h2 hp8
             · exact h3 hq7
           · exact Or.inr ⟨hr, h1, h2, h3⟩
-      · rw [if_neg hskip]
+      · rw [ite_eq_right hskip]
         have ha_ok : isRS a = false ∧ a ≠ .p 8 ∧ a ≠ .q 7 := by
           have h1 : isRS a = false := by cases hc : isRS a; rfl; exact (hskip (by simp [hc])).elim
           have h2 : a ≠ .p 8 := fun heq => hskip (by simp [heq, vid_beq_self])
@@ -1783,7 +1787,7 @@ private lemma initSt4_props {M : MinimalCounterexample} {B : StripBreakData M} {
         rw [List.nodup_cons] at hnd
         simp only [List.foldl_cons]
         by_cases hc : cond s a = true
-        · rw [if_pos hc]
+        · rw [ite_eq_left hc]
           have hB' := basicInv_regCoord hB (g a) (hsub a (List.mem_cons_self ..) hc)
           have hf' := regCoord_fields s (f a) (g a)
           have hcond_eq : ∀ d, cond (s.regCoord (f a) (g a)) d = cond s d :=
@@ -1819,7 +1823,7 @@ private lemma initSt4_props {M : MinimalCounterexample} {B : StripBreakData M} {
                 exact Or.inl (Or.inr ⟨hm, hd_ne.1, hd_ne.2⟩)
               · exact Or.inl (Or.inl ⟨rfl, rfl⟩)
               · exact Or.inr ⟨d, hd, hcd, rfl, rfl⟩
-        · rw [if_neg hc]
+        · rw [ite_eq_right hc]
           have hih := ih s hB (fun d hd => hsub d (List.mem_cons_of_mem a hd)) hcond
             (fun d hd => hdisj d (List.mem_cons_of_mem a hd)) hinj hnd.2
           refine ⟨hih.1, hih.2.1, fun w cw => ?_⟩
@@ -2115,10 +2119,10 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
               rw [hs4_ge, h2.2.2.1 rhp1 rfl]
               exact h1.2.2.2.1.2.2.2.2.2.1 (h0 + 1) (by omega) (by omega) (by simpa [StripState.hasVert, hs4_verts] using hrh_v)
             by_cases hur : u = rhp1
-            · subst hur; rw [if_pos rfl, if_neg (fun h => VId.noConfusion h : rhp1 ≠ sh), hrh_5, if_pos (Or.inr rfl)]; rfl
+            · subst hur; rw [ite_eq_left rfl, ite_eq_right (fun h => VId.noConfusion h : rhp1 ≠ sh), hrh_5, ite_eq_left (Or.inr rfl)]; rfl
             · by_cases hus : u = sh
-              · subst hus; rw [if_neg hur, if_pos rfl, hsh_5, if_pos (Or.inl rfl)]; rfl
-              · rw [if_neg hur, if_neg hus, if_neg (not_or.mpr ⟨hus, hur⟩)]
+              · subst hus; rw [ite_eq_right hur, ite_eq_left rfl, hsh_5, ite_eq_left (Or.inl rfl)]; rfl
+              · rw [ite_eq_right hur, ite_eq_right hus, ite_eq_right (not_or.mpr ⟨hus, hur⟩)]
           have hsA_sel : ∀ u, sA.isSel u = true ↔ s4.isSel u = true ∨ u = sh ∨ u = rhp1 := by
             intro u; rw [isSel_addSel, isSel_addSel]
             simp only [StripState.minExt, StripState.isSel]
@@ -2196,9 +2200,9 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
             intro u v huv
             have h1' : sB2.hasEdge u v = true ∨ (sr = true ∧ ((u = sh ∧ v = rhp1) ∨ (u = rhp1 ∧ v = sh))) := by
               dsimp only [sB] at huv; by_cases hsr : sr = true
-              · rw [if_pos hsr, hasEdge_addEdge] at huv
+              · rw [ite_eq_left hsr, hasEdge_addEdge] at huv
                 rcases huv with ⟨_, hpair⟩ | h2'; exact Or.inr ⟨hsr, hpair⟩; exact Or.inl h2'
-              · rw [if_neg hsr] at huv; exact Or.inl huv
+              · rw [ite_eq_right hsr] at huv; exact Or.inl huv
             rcases h1' with h2' | hsrp
             · have h2'' : sB1.hasEdge u v = true ∨ ((u = rhp1 ∧ v = tR) ∨ (u = tR ∧ v = rhp1)) := by
                 dsimp only [sB2] at h2'; split_ifs at h2'
@@ -2221,19 +2225,19 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
             have hA : sA.hasEdge u v = true := by simpa [StripState.hasEdge, hsA_f.2.2.2.2.2.2.2.2.2.2.2.2.1] using huv
             have h1' : sB1.hasEdge u v = true ∨ (eL = some false ∧ ((u = sh ∧ v = tL) ∨ (u = tL ∧ v = sh))) := by
               dsimp only [sB1]; by_cases heLf : (eL == some false) = true
-              · rw [if_pos heLf, hasEdge_removeEdge]
+              · rw [ite_eq_left heLf, hasEdge_removeEdge]
                 by_cases hp : (u = sh ∧ v = tL) ∨ (u = tL ∧ v = sh)
                 · exact Or.inr ⟨by simpa using heLf, hp⟩
                 · exact Or.inl ⟨hA, hp⟩
-              · rw [if_neg heLf, hasEdge_addEdge]; exact Or.inl (Or.inr hA)
+              · rw [ite_eq_right heLf, hasEdge_addEdge]; exact Or.inl (Or.inr hA)
             rcases h1' with h1'' | hL
             · have h2' : sB2.hasEdge u v = true ∨ (eR = some false ∧ ((u = rhp1 ∧ v = tR) ∨ (u = tR ∧ v = rhp1))) := by
                 dsimp only [sB2]; by_cases heRf : (eR == some false) = true
-                · rw [if_pos heRf, hasEdge_removeEdge]
+                · rw [ite_eq_left heRf, hasEdge_removeEdge]
                   by_cases hp : (u = rhp1 ∧ v = tR) ∨ (u = tR ∧ v = rhp1)
                   · exact Or.inr ⟨by simpa using heRf, hp⟩
                   · exact Or.inl ⟨h1'', hp⟩
-                · rw [if_neg heRf, hasEdge_addEdge]; exact Or.inl (Or.inr h1'')
+                · rw [ite_eq_right heRf, hasEdge_addEdge]; exact Or.inl (Or.inr h1'')
               rcases h2' with h2'' | hR
               · left; dsimp only [sB]; split_ifs
                 · exact (hasEdge_addEdge ..).mpr (Or.inr h2'')
@@ -2245,7 +2249,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
               (sr = true → sB.hasEdge sh rhp1 = true) := by
             refine ⟨fun heL => ?_, fun heR => ?_, fun hsr => ?_⟩
             · have h1' : sB1.hasEdge sh tL = true := by
-                dsimp only [sB1]; rw [if_neg (by simpa using heL), hasEdge_addEdge]
+                dsimp only [sB1]; rw [ite_eq_right (by simpa using heL), hasEdge_addEdge]
                 exact Or.inl ⟨fun h => VId.noConfusion h, Or.inl ⟨rfl, rfl⟩⟩
               have h2' : sB2.hasEdge sh tL = true := by
                 dsimp only [sB2]; split_ifs
@@ -2255,12 +2259,12 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
               · exact (hasEdge_addEdge ..).mpr (Or.inr h2')
               · exact h2'
             · have h2' : sB2.hasEdge rhp1 tR = true := by
-                dsimp only [sB2]; rw [if_neg (by simpa using heR), hasEdge_addEdge]
+                dsimp only [sB2]; rw [ite_eq_right (by simpa using heR), hasEdge_addEdge]
                 exact Or.inl ⟨fun h => VId.noConfusion h, Or.inl ⟨rfl, rfl⟩⟩
               dsimp only [sB]; split_ifs
               · exact (hasEdge_addEdge ..).mpr (Or.inr h2')
               · exact h2'
-            · dsimp only [sB]; rw [if_pos hsr, hasEdge_addEdge]
+            · dsimp only [sB]; rw [ite_eq_left hsr, hasEdge_addEdge]
               exact Or.inl ⟨fun h => VId.noConfusion h, Or.inl ⟨rfl, rfl⟩⟩
           -- Stage 5c: optional `cPin` registration
           set sEnd := match fr with
@@ -2322,7 +2326,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                 · exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
               have hsP1_mono : ∀ w c, (w, c) ∈ sB.v2c → (w, c) ∈ sP1.v2c := by
                 intro w c hm; dsimp only [sP1]; by_cases hc : (eL == some true && (sB.getCoord (VId.q h0)).isSome && (sB.getCoord tL).isSome && (sB.getAtCoord cPin).isNone) = true
-                · rw [if_pos hc, mem_v2c_regCoord]
+                · rw [ite_eq_left hc, mem_v2c_regCoord]
                   have hnone : sB.getAtCoord cPin = none := by
                     simp only [Bool.and_eq_true, Option.isNone_iff_eq_none] at hc; exact hc.2
                   have hcne : c ≠ cPin := by
@@ -2330,11 +2334,11 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                     have hsome := (getAtCoord_eq_some_iff hsB_B.v2c_nodup_snd cPin w).mpr hm
                     rw [hnone] at hsome; cases hsome
                   exact Or.inr ⟨hm, (hsB_no_rs w c hm).1, hcne⟩
-                · rw [if_neg hc]; exact hm
+                · rw [ite_eq_right hc]; exact hm
               have hsP1_sh_ok : ∀ c, (sh, c) ∈ sP1.v2c → R = h0 ∧ eL = some true ∧ c = cPin := by
                 intro c hm; dsimp only [sP1] at hm
                 by_cases hc : (eL == some true && (sB.getCoord (VId.q h0)).isSome && (sB.getCoord tL).isSome && (sB.getAtCoord cPin).isNone) = true
-                · rw [if_pos hc, mem_v2c_regCoord] at hm
+                · rw [ite_eq_left hc, mem_v2c_regCoord] at hm
                   rcases hm with ⟨_, rfl⟩ | ⟨hm0, hne, _⟩
                   · simp only [Bool.and_eq_true, Option.isSome_iff_exists, beq_iff_eq] at hc
                     obtain ⟨cq, hq⟩ := hc.1.1.2
@@ -2363,7 +2367,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                       rw [hz_h0p1] at hzt; cases hzt
                     exact ⟨hRh0, hc.1.1.1, rfl⟩
                   · exact (hne rfl).elim
-                · rw [if_neg hc] at hm; exact ((hsB_no_rs sh c hm).1 rfl).elim
+                · rw [ite_eq_right hc] at hm; exact ((hsB_no_rs sh c hm).1 rfl).elim
               have hsP1_no_rh : ∀ c, (rhp1, c) ∉ sP1.v2c := by
                 intro c hm; dsimp only [sP1] at hm; split_ifs at hm
                 · rcases (mem_v2c_regCoord sB sh cPin rhp1 c).mp hm with ⟨heq, _⟩ | ⟨hm0, _, _⟩
@@ -2398,7 +2402,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
               have hsP2_mono : ∀ w c, (w, c) ∈ sP1.v2c → (w, c) ∈ sP2.v2c := by
                 intro w c hm; dsimp only [sP2]
                 by_cases hc : (eR == some true && (sP1.getCoord (VId.q (h0 + 1))).isSome && (sP1.getCoord tR).isSome && (sP1.getAtCoord cPin).isNone) = true
-                · rw [if_pos hc, mem_v2c_regCoord]
+                · rw [ite_eq_left hc, mem_v2c_regCoord]
                   have hnone : sP1.getAtCoord cPin = none := by
                     simp only [Bool.and_eq_true, Option.isNone_iff_eq_none] at hc; exact hc.2
                   have hcne : c ≠ cPin := by
@@ -2407,7 +2411,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                     rw [hnone] at hsome; cases hsome
                   have hwne : w ≠ rhp1 := fun heq => hsP1_no_rh c (heq ▸ hm)
                   exact Or.inr ⟨hm, hwne, hcne⟩
-                · rw [if_neg hc]; exact hm
+                · rw [ite_eq_right hc]; exact hm
               refine ⟨hsP2_B, hsP2_f, fun w c hm => hsP2_mono w c (hsP1_mono w c (hsB_v2c_eq.symm ▸ hm)), ?_, ?_⟩
               · -- `BaseCoordOk sP2 w c`
                 intro w c hm
@@ -2422,7 +2426,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                   have hfrom1 : (w = rhp1 ∧ c = cPin ∧ eR = some true ∧ L = h0 + 1) ∨ (w, c) ∈ sP1.v2c := by
                     dsimp only [sP2] at hm
                     by_cases hc : (eR == some true && (sP1.getCoord (VId.q (h0 + 1))).isSome && (sP1.getCoord tR).isSome && (sP1.getAtCoord cPin).isNone) = true
-                    · rw [if_pos hc, mem_v2c_regCoord] at hm
+                    · rw [ite_eq_left hc, mem_v2c_regCoord] at hm
                       rcases hm with ⟨rfl, rfl⟩ | ⟨hm1, _, _⟩
                       · left
                         simp only [Bool.and_eq_true, Option.isSome_iff_exists, beq_iff_eq] at hc
@@ -2464,7 +2468,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                           rw [hz_h0p1] at hzt; cases hzt
                         exact ⟨rfl, rfl, hc.1.1.1, hLh⟩
                       · exact Or.inr hm1
-                    · rw [if_neg hc] at hm; exact Or.inr hm
+                    · rw [ite_eq_right hc] at hm; exact Or.inr hm
                   rcases hfrom1 with hr | hm1
                   · exact Or.inl hr
                   · by_cases hwsh : w = sh
@@ -2533,7 +2537,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
                 have hcond2 : (eR == some true && (sP1.getCoord (.q (2 + 1))).isSome && (sP1.getCoord tR).isSome && (sP1.getAtCoord cPin).isNone) = true := by
                   dsimp only [tR]; simp [heRt, hq3_some, ht3_some, hcPin_none]
                 have hsP2_eq : sP2 = sP1.regCoord (.r 3) (-1, 2) := by
-                  dsimp only [sP2]; rw [if_pos hcond2, hcPin_eq]
+                  dsimp only [sP2]; rw [ite_eq_left hcond2, hcPin_eq]
                 rw [hsP2_eq]
                 exact (getCoord_eq_some_iff (by rw [← hsP2_eq]; exact hsP2_B.v2c_nodup_fst) (.r 3) (-1, 2)).mpr
                   ((mem_v2c_regCoord sP1 (.r 3) (-1, 2) (.r 3) (-1, 2)).mpr (Or.inl ⟨rfl, rfl⟩))
@@ -2558,7 +2562,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
           have hsEnd_sel_eq : sEnd.sel = sA.sel := hsEnd_props.2.1.2.2.2.2.2.2.2.2.2.2.2.2.1.trans hsB_meta.2.2.2.2.2.2.2.2.2.2.2.2.1
           have hsEnd_ext_eq : sEnd.ext = sA.ext := hsEnd_props.2.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.trans hsB_meta.2.2.2.2.2.2.2.2.2.2.2.2.2.1
           have hs5_eq_end : s5 = sEnd := by
-            rw [hs5_eq_step, hh_c, hsr_c]; dsimp only [initSt5Step]; rw [if_pos h23]
+            rw [hs5_eq_step, hh_c, hsr_c]; dsimp only [initSt5Step]; rw [ite_eq_left h23]
           rw [hs5_eq_end]
           refine ⟨hsEnd_props.1, hsEnd_m, ?_, ?_, ?_, ?_, ?_, ?_,
             hsEnd_props.2.2.1, hsEnd_props.2.2.2.1, hsEnd_props.2.2.2.2⟩
@@ -2579,8 +2583,8 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
             rw [show sEnd.getExt u = sA.getExt u by simp [StripState.getExt, hsEnd_ext_eq], hsA_ext u hu4]
             simp only [hh_c, hsr_c, Option.some.injEq]
             by_cases husr : u = sh ∨ u = rhp1
-            · rw [if_pos husr, if_pos ⟨h0, sr, rfl, rfl, hh23, husr⟩]
-            · rw [if_neg husr, if_neg (by rintro ⟨h0', sr', rfl, rfl, _, h'⟩; exact husr h')]
+            · rw [ite_eq_left husr, ite_eq_left ⟨h0, sr, rfl, rfl, hh23, husr⟩]
+            · rw [ite_eq_right husr, ite_eq_right (by rintro ⟨h0', sr', rfl, rfl, _, h'⟩; exact husr h')]
           · intro u v huv
             have huvB : sB.hasEdge u v = true := by simpa [StripState.hasEdge, hsEnd_edges] using huv
             have hsh_bnd : 1 ≤ h0 ∧ h0 ≤ 5 := by omega
@@ -2639,7 +2643,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
           | none => rfl
           | some sr =>
             dsimp only
-            rw [if_neg (fun hc => by
+            rw [ite_eq_right (fun hc => by
               simp only [Bool.or_eq_true, beq_iff_eq] at hc
               exact hcond ⟨h0, sr, hh_c, hsr_c, hc⟩)]
       rw [hs5_eq4]
@@ -2647,7 +2651,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
           hs4_m.2.2.2.2.2.2.1, hs4_m.2.2.2.2.2.2.2.1, hs4_m.2.2.2.2.2.2.2.2.1, hs4_m.2.2.2.2.2.2.2.2.2.1,
           hs4_m.2.2.2.2.2.2.2.2.2.2, hs4_verts⟩,
         fun u => ⟨fun hu => Or.inl hu, fun h' => h'.elim id (fun ⟨h0, sr, h1', h2', h3', _⟩ => (hcond ⟨h0, sr, h1', h2', h3'⟩).elim)⟩,
-        fun u _ => (if_neg (fun ⟨h0, sr, h1', h2', h3', _⟩ => hcond ⟨h0, sr, h1', h2', h3'⟩)).symm,
+        fun u _ => (ite_eq_right (fun ⟨h0, sr, h1', h2', h3', _⟩ => hcond ⟨h0, sr, h1', h2', h3'⟩)).symm,
         fun u v huv => (by
           rw [hs4_he] at huv
           rcases h2.2.2.2.2.2.2.1 u v huv with hdist | hspec
@@ -2753,9 +2757,9 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       have hrs_i := h1.2.2.2.2.1.2.2.2.2 i hi1 (by omega)
       have hrs_ip1 := h1.2.2.2.2.1.2.2.2.2 (i + 1) (by omega) (by omega)
       have hsn_eq : sName h i = .t i := by
-        unfold sName; rw [if_neg (by simp; omega), if_neg (by simp [hnb])]
+        unfold sName; rw [ite_eq_right (by simp; omega), ite_eq_right (by simp [hnb])]
       have hrn_eq : rName h (i + 1) = .t i := by
-        unfold rName; rw [if_neg (by simp; omega), show i + 1 - 1 = i by omega, if_neg (by simp [hnb])]
+        unfold rName; rw [ite_eq_right (by simp; omega), show i + 1 - 1 = i by omega, ite_eq_right (by simp [hnb])]
       have ht_e := h2.2.2.2.2.2.1 i htd'
       refine ⟨(hasEdge_symm s5 _ _).trans (hs1_to_s5 _ _ (hsn_eq ▸ hrs_i.2)),
         (hasEdge_symm s5 _ _).trans (hs1_to_s5 _ _ (hrn_eq ▸ hrs_ip1.1)), ?_, ?_⟩
@@ -2786,7 +2790,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
           have hrn_r : rName h i = .r i := by
             unfold rName; by_cases hi1' : i = 1
             · rw [hi1']; simp
-            · rw [if_neg (by simp [hi1'])]
+            · rw [ite_eq_right (by simp [hi1'])]
               have hbrk : h = some (i - 1) := by
                 by_contra hnb'; exact htm ((isTDef_iff h (i - 1)).mpr ⟨by omega, by omega, hnb'⟩)
               simp [hbrk]
@@ -2825,7 +2829,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
           have hsn_s : sName h (i + 1) = .s (i + 1) := by
             unfold sName; by_cases hi4' : i = 4
             · rw [hi4']; simp
-            · rw [if_neg (by simp; omega)]
+            · rw [ite_eq_right (by simp; omega)]
               have hbrk : h = some (i + 1) := by
                 by_contra hnb'; exact htp ((isTDef_iff h (i + 1)).mpr ⟨by omega, by omega, hnb'⟩)
               simp [hbrk]
@@ -2847,9 +2851,9 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       have hh0 : h = some h0 := hm5.1.symm.trans hh'
       obtain ⟨sr, hsr_eq⟩ := Option.isSome_iff_exists.mp (hsr_some h0 hh0 h23)
       have hreq := hreq5 h0 sr hh0 hsr_eq h23
-      have hsn : sName h h0 = .s h0 := by unfold sName; rw [if_neg (by simp; omega), if_pos (by simp [hh0])]
+      have hsn : sName h h0 = .s h0 := by unfold sName; rw [ite_eq_right (by simp; omega), ite_eq_left (by simp [hh0])]
       have hrn : rName h (h0 + 1) = .r (h0 + 1) := by
-        unfold rName; rw [if_neg (by simp; omega), if_pos (by simp [show h0 + 1 - 1 = h0 by omega, hh0])]
+        unfold rName; rw [ite_eq_right (by simp; omega), ite_eq_left (by simp [show h0 + 1 - 1 = h0 by omega, hh0])]
       have hq_sh := hsn ▸ (h1.2.2.2.2.1.2.2.2.2 h0 (by omega) (by omega)).2
       have hq_rh := hrn ▸ (h1.2.2.2.2.1.2.2.2.2 (h0 + 1) (by omega) (by omega)).1
       refine ⟨⟨.s h0, (hs5_vs _).mpr ⟨by omega, by omega, Or.inr hh0⟩,
@@ -2909,7 +2913,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       have hne8 : k ≠ 8 := by
         intro heq; subst heq; exact (hStruct5.sel_valid (.p 8) husel).1 rfl
       have hext_p : s5.getExt (.p k) = s1.getExt (.p k) := by
-        rw [hext5 _ huv, if_neg (by rintro ⟨_, _, _, _, _, h | h⟩ <;> cases h), hs4_ge, h2.2.2.1 (.p k) rfl]
+        rw [hext5 _ huv, ite_eq_right (by rintro ⟨_, _, _, _, _, h | h⟩ <;> cases h), hs4_ge, h2.2.2.1 (.p k) rfl]
       by_cases hm1 : k = -1
       · subst hm1
         rw [hext_p, h1.2.2.2.1.1]
@@ -2969,7 +2973,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       subst hj_x
       have hne7 : j ≠ 7 := fun heq => (hStruct5.sel_valid (.q 7) (heq ▸ husel)).2.1 rfl
       have hext_q : s5.getExt (.q j) = s1.getExt (.q j) := by
-        rw [hext5 _ huv, if_neg (by rintro ⟨_, _, _, _, _, h | h⟩ <;> cases h), hs4_ge, h2.2.2.1 (.q j) rfl]
+        rw [hext5 _ huv, ite_eq_right (by rintro ⟨_, _, _, _, _, h | h⟩ <;> cases h), hs4_ge, h2.2.2.1 (.q j) rfl]
       by_cases hj0 : j = 0
       · subst hj0
         rw [hext_q, h1.2.2.2.1.2.2.1]
@@ -3049,7 +3053,7 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       have hx : x = B.tPt i := by simp [canonicalEmb, ← hh_eq, hbv] at huemb; exact huemb.symm
       subst hx
       have hext_t : s5.getExt (.t i) = 2 := by
-        rw [hext5 _ huv, if_neg (by rintro ⟨_, _, _, _, _, h | h⟩ <;> cases h), hs4_ge, h2.2.2.2.1 i hbv]
+        rw [hext5 _ huv, ite_eq_right (by rintro ⟨_, _, _, _, _, h | h⟩ <;> cases h), hs4_ge, h2.2.2.2.1 i hbv]
       rw [hext_t]
       have htn := hEss5.t_nbs i (hm5.1.symm ▸ hbv)
       have hsub : unitNbs M.X (B.tPt i) \ embedVOf (canonicalEmb B s5.flatRun (defaultD2 B)) (s5.neighbors (.t i)) ⊆
@@ -3076,10 +3080,10 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       have hx : x = B.sPt h0 := by simp [canonicalEmb, show 1 ≤ h0 ∧ h0 ≤ 5 by omega] at huemb; exact huemb.symm
       subst hx
       have hext_s : s5.getExt (.s h0) = 2 := by
-        rw [hext5 _ huv, if_pos ⟨h0, sr, hh0', hsr_eq, h23, Or.inl rfl⟩]
+        rw [hext5 _ huv, ite_eq_left ⟨h0, sr, hh0', hsr_eq, h23, Or.inl rfl⟩]
       rw [hext_s]
       have hreq := hreq5 h0 sr hh0' hsr_eq h23
-      have hsn : sName h h0 = .s h0 := by unfold sName; rw [if_neg (by simp; omega), if_pos (by simp [hh0'])]
+      have hsn : sName h h0 = .s h0 := by unfold sName; rw [ite_eq_right (by simp; omega), ite_eq_left (by simp [hh0'])]
       have hq_sh := hsn ▸ (h1.2.2.2.2.1.2.2.2.2 h0 (by omega) (by omega)).2
       have hsub : unitNbs M.X (B.sPt h0) \ embedVOf (canonicalEmb B s5.flatRun (defaultD2 B)) (s5.neighbors (.s h0)) ⊆
           unitNbs M.X (B.sPt h0) \ {B.qPt h0, B.tPt (h0 - 1), B.rPt (h0 + 1)} := by
@@ -3109,12 +3113,12 @@ private lemma initSt5_geoInv {M : MinimalCounterexample} {B : StripBreakData M} 
       have hx : x = B.rPt (h0 + 1) := by rw [hh1_eq] at huemb; simp [canonicalEmb, show 1 ≤ h0 + 1 ∧ h0 + 1 ≤ 5 by omega] at huemb; exact huemb.symm
       subst hx
       have hext_r : s5.getExt (.r h1') = 2 := by
-        rw [hext5 _ huv, if_pos ⟨h0, sr, hh0', hsr_eq, h23, Or.inr (by rw [hh1_eq])⟩]
+        rw [hext5 _ huv, ite_eq_left ⟨h0, sr, hh0', hsr_eq, h23, Or.inr (by rw [hh1_eq])⟩]
       rw [hext_r, hh1_eq]
       rw [hh1_eq] at hmem_nb
       have hreq := hreq5 h0 sr hh0' hsr_eq h23
       have hrn : rName h (h0 + 1) = .r (h0 + 1) := by
-        unfold rName; rw [if_neg (by simp; omega), if_pos (by simp [show h0 + 1 - 1 = h0 by omega, hh0'])]
+        unfold rName; rw [ite_eq_right (by simp; omega), ite_eq_left (by simp [show h0 + 1 - 1 = h0 by omega, hh0'])]
       have hq_rh := hrn ▸ (h1.2.2.2.2.1.2.2.2.2 (h0 + 1) (by omega) (by omega)).1
       have hsub : unitNbs M.X (B.rPt (h0 + 1)) \ embedVOf (canonicalEmb B s5.flatRun (defaultD2 B)) (s5.neighbors (.r (h0 + 1))) ⊆
           unitNbs M.X (B.rPt (h0 + 1)) \ {B.qPt (h0 + 1), B.tPt (h0 + 1), B.sPt h0} := by
@@ -3184,9 +3188,9 @@ private lemma addLatSite_geoInv {M : MinimalCounterexample} {B : StripBreakData 
     (∀ w c, (w, c) ∈ st.v2c → (w, c) ∈ st'.v2c) := by
   dsimp only
   by_cases hpres : (st.getAtCoord nc).isSome = true
-  · rw [if_pos hpres]
+  · rw [ite_eq_left hpres]
     exact ⟨G, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, fun _ _ h => h⟩
-  · rw [if_neg hpres]
+  · rw [ite_eq_right hpres]
     have hnone : st.getAtCoord nc = none := by
       cases h : st.getAtCoord nc; rfl; rw [h] at hpres; exact (hpres rfl).elim
     set nm := VId.lat nc.1 nc.2
@@ -3267,8 +3271,8 @@ private lemma addLatSite_geoInv {M : MinimalCounterexample} {B : StripBreakData 
       have hge1 : s3.getExt u = s1.getExt u := by simp only [StripState.getExt, hs3_ext_eq]
       rw [hge1, getExt_addVert G.hstruct.ext_nodup G.hstruct.ext_keys nm 6 u hu1]
       by_cases hunm : u = nm
-      · rw [if_pos hunm, if_pos hunm, if_neg (by rw [hnot_v]; decide)]
-      · rw [if_neg hunm, if_neg hunm]
+      · rw [ite_eq_left hunm, ite_eq_left hunm, ite_eq_right (by rw [hnot_v]; decide)]
+      · rw [ite_eq_right hunm, ite_eq_right hunm]
     -- Build `StructInv s3`
     have hStruct3 : StructInv s3 := by
       refine ⟨hB3.verts_nodup, hB3.sel_nodup, hB3.sel_sub, hB3.edges_sub, hB3.edges_irrefl,
@@ -3391,14 +3395,14 @@ private lemma addLatSite_geoInv {M : MinimalCounterexample} {B : StripBreakData 
       have hu_v : s3.hasVert u = true := hB3.sel_sub u husel
       rw [hs3_ge u hu_v]
       rcases (hs3_sel u).mp husel with rfl | husel0
-      · rw [if_pos rfl]
+      · rw [ite_eq_left rfl]
         have hx_eq : x = latPt (B.pPt (L : Int)) (B.eVec L) nc := by
           rw [hm3.2.2.1, hfr] at huemb; simp [nm, canonicalEmb] at huemb; exact huemb.symm
         subst hx_eq
         exact (Finset.card_le_card Finset.sdiff_subset).trans (M.deg_le_six hmem)
       · have hne : u ≠ nm := fun heq => by
           have hv := G.hstruct.sel_sub u husel0; rw [heq, hnot_v] at hv; cases hv
-        rw [if_neg hne, hs3_nb u, hm3.2.2.1]
+        rw [ite_eq_right hne, hs3_nb u, hm3.2.2.1]
         exact G.ext_bound u x husel0 (hm3.2.2.1 ▸ huemb)
     · -- `hess`
       have he := G.hess
@@ -3631,7 +3635,7 @@ theorem round_latSteps_sound {M : MinimalCounterexample} {B : StripBreakData M} 
             by_cases hguard : (eisDirs.any (fun d => (st.getAtCoord (cv.1 + d.1, cv.2 + d.2)).isSome) &&
                 miss.all (fun nc => ((nc.2 == 2 && allowedS2Bool st nc.1) || decide (3 ≤ nc.2)) &&
                   (st.rigidSub == .none || allD2LatCoords.elem nc))) = true
-            · rw [if_pos hguard] at hwf
+            · rw [ite_eq_left hguard] at hwf
               -- Prove `ActOk (miss, added)` via `tight_six_forces_eisenstein_sites`!
               have hact : ActOk (miss, added) := by
                 simp only [Bool.and_eq_true, List.any_eq_true, List.all_eq_true] at hguard
@@ -3672,7 +3676,7 @@ theorem round_latSteps_sound {M : MinimalCounterexample} {B : StripBreakData M} 
                 rcases List.mem_append.mp hp with h1 | h2
                 · exact hinit p h1
                 · simp only [List.mem_singleton] at h2; subst h2; exact hact) hwf
-            · rw [if_neg hguard] at hwf; rw [hnone_wf] at hwf; cases hwf
+            · rw [ite_eq_right hguard] at hwf; rw [hnone_wf] at hwf; cases hwf
       | d2Y1 _ _ _ => dsimp only at hwf; rw [hnone_wf] at hwf; cases hwf
       | d2Wstar _ _ _ => dsimp only at hwf; rw [hnone_wf] at hwf; cases hwf
       | d2X1 _ _ _ => dsimp only at hwf; rw [hnone_wf] at hwf; cases hwf
@@ -3681,8 +3685,8 @@ theorem round_latSteps_sound {M : MinimalCounterexample} {B : StripBreakData M} 
   refine ⟨hreplay_lat, ?_⟩
   -- Phase B induction over `acts`
   by_cases hemp : acts.isEmpty = true
-  · rw [if_pos hemp] at hphaseB; injection hphaseB with heq; subst heq; exact P
-  · rw [if_neg hemp] at hphaseB
+  · rw [ite_eq_left hemp] at hphaseB; injection hphaseB with heq; subst heq; exact P
+  · rw [ite_eq_right hemp] at hphaseB
     have hnone_b : ∀ (l : List (List (Int × Int) × List VId)),
         l.foldl (fun (acc : Option StripState) (p : List (Int × Int) × List VId) =>
           match acc with | some s => s.commitLatticeStep p.1 p.2 | none => none) none = none := by
@@ -3972,8 +3976,8 @@ private lemma installWstar_geoInv {M : MinimalCounterexample} {B : StripBreakDat
     have hge1 : s4.getExt u = s1.getExt u := by simp only [StripState.getExt, hs4_ext_eq]
     rw [hge1, getExt_addVert hs0_B.ext_nodup hs0_B.ext_keys (.d2 0) 4 u hu1]
     by_cases hu0 : u = .d2 0
-    · rw [if_pos hu0, if_pos hu0, if_neg (by show ¬st.hasVert (.d2 0) = true; rw [hnot_d20]; decide)]
-    · rw [if_neg hu0, if_neg hu0]; rfl
+    · rw [ite_eq_left hu0, ite_eq_left hu0, ite_eq_right (by show ¬st.hasVert (.d2 0) = true; rw [hnot_d20]; decide)]
+    · rw [ite_eq_right hu0, ite_eq_right hu0]; rfl
   have hs4_gc : ∀ w, s4.getCoord w = st.getCoord w := fun w => by simp only [StripState.getCoord, hs4_v2c_eq]
   have hs4_ga : ∀ c, s4.getAtCoord c = st.getAtCoord c := fun c => by simp only [StripState.getAtCoord, hs4_v2c_eq]
   -- Build `StructInv s4`
@@ -4096,7 +4100,7 @@ private lemma installWstar_geoInv {M : MinimalCounterexample} {B : StripBreakDat
     have huv := hB4.sel_sub u husel
     rw [hs4_ge u huv]
     rcases (hs4_sel u).mp husel with rfl | husel0
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       have hx : x = wStarPt B := by simp [canonicalEmb] at huemb; exact huemb.symm
       subst hx
       have hne_sr : B.sPt 2 ≠ B.rPt 3 := fun h => by
@@ -4118,7 +4122,7 @@ private lemma installWstar_geoInv {M : MinimalCounterexample} {B : StripBreakDat
         (embedVOf (canonicalEmb B s4.flatRun d2) (s4.neighbors (.d2 0)))
       omega
     · have hne : u ≠ .d2 0 := fun h => by have hv := G.hstruct.sel_sub u husel0; rw [h, hnot_d20] at hv; cases hv
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       have hsub : unitNbs M.X x \ embedVOf (canonicalEmb B s4.flatRun d2) (s4.neighbors u) ⊆
           unitNbs M.X x \ embedVOf (canonicalEmb B st.flatRun d2) (st.neighbors u) := by
         refine Finset.sdiff_subset_sdiff (Finset.Subset.refl _) fun y hy => ?_
@@ -4358,8 +4362,8 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
       have hge1 : s4.getExt u = s1.getExt u := by simp only [StripState.getExt, hs4_ext_eq]
       rw [hge1, getExt_addVert hs0_B.ext_nodup hs0_B.ext_keys (.d2 3) 4 u hu1]
       by_cases hu3 : u = .d2 3
-      · rw [if_pos hu3, if_pos hu3, if_neg (by show ¬st.hasVert (.d2 3) = true; rw [hnot_d23]; decide)]
-      · rw [if_neg hu3, if_neg hu3]; rfl
+      · rw [ite_eq_left hu3, ite_eq_left hu3, ite_eq_right (by show ¬st.hasVert (.d2 3) = true; rw [hnot_d23]; decide)]
+      · rw [ite_eq_right hu3, ite_eq_right hu3]; rfl
     have hs4_gc : ∀ w, s4.getCoord w = st.getCoord w := fun w => by simp only [StripState.getCoord, hs4_v2c_eq]
     have hs4_ga : ∀ c, s4.getAtCoord c = st.getAtCoord c := fun c => by simp only [StripState.getAtCoord, hs4_v2c_eq]
     have hemb_old : ∀ u, st.hasVert u = true → canonicalEmb B st.flatRun d2' u = canonicalEmb B st.flatRun d2 u :=
@@ -4481,7 +4485,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
         have huv := hB4.sel_sub u husel
         rw [hs4_ge u huv]
         rcases (hs4_sel u).mp husel with rfl | husel0
-        · rw [if_pos rfl]
+        · rw [ite_eq_left rfl]
           have hx : x = y := by simp [d2', canonicalEmb] at huemb; exact huemb.symm
           subst x
           have hsub : unitNbs M.X y \ embedVOf (canonicalEmb B s4.flatRun d2') (s4.neighbors (.d2 3)) ⊆
@@ -4496,7 +4500,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
           exact (Finset.card_le_card hsub).trans (d2Y1_init_ext_le_four B hF.1 hLm_mem hy_sdiff)
         · have huv0 := G.hstruct.sel_sub u husel0
           have hne : u ≠ .d2 3 := fun h => by rw [h, hnot_d23] at huv0; cases huv0
-          rw [if_neg hne]
+          rw [ite_eq_right hne]
           have hsub : unitNbs M.X x \ embedVOf (canonicalEmb B s4.flatRun d2') (s4.neighbors u) ⊆
               unitNbs M.X x \ embedVOf (canonicalEmb B st.flatRun d2) (st.neighbors u) := by
             refine Finset.sdiff_subset_sdiff (Finset.Subset.refl _) fun w hw => ?_
@@ -4668,7 +4672,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
     -- Pin `x1 = x1PinPt B` if `adjW = true`, else `dist x1 (wStarPt B) ≠ 1`!
     have hx1_branch : if adjW = true then x1 = x1PinPt B else dist x1 (wStarPt B) ≠ 1 := by
       by_cases hadj : adjW = true
-      · rw [if_pos hadj]
+      · rw [ite_eq_left hadj]
         have hxpin_mem : x1PinPt B ∈ M.X := by
           simp only [adjW, Bool.or_eq_true, rigidSub_beq_iff] at hadj
           rcases hadj with h | h
@@ -4704,7 +4708,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
         have hle2 : (unitNbs M.X (B.sPt 2) \ {B.qPt 2, B.tPt 1, B.rPt 3}).card ≤ 2 :=
           lemma_3_2_sh_ext_le_two B (Or.inl rfl) hF.1.1
         have := Finset.card_le_card hsub3; omega
-      · rw [if_neg hadj]
+      · rw [ite_eq_right hadj]
         have hxpin_out : x1PinPt B ∉ M.X := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hrig_in4
           rcases hrig_in4 with h | h | h | h
@@ -4799,8 +4803,8 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
       have hge1 : s4.getExt u = s1.getExt u := by simp only [StripState.getExt, hs4_ext_eq]
       rw [hge1, getExt_addVert hs0_B.ext_nodup hs0_B.ext_keys (.d2 1) 4 u hu1]
       by_cases hu1' : u = .d2 1
-      · rw [if_pos hu1', if_pos hu1', if_neg (by show ¬st.hasVert (.d2 1) = true; rw [hnot_d21]; decide)]
-      · rw [if_neg hu1', if_neg hu1']; rfl
+      · rw [ite_eq_left hu1', ite_eq_left hu1', ite_eq_right (by show ¬st.hasVert (.d2 1) = true; rw [hnot_d21]; decide)]
+      · rw [ite_eq_right hu1', ite_eq_right hu1']; rfl
     have hs4_gc : ∀ w, s4.getCoord w = st.getCoord w := fun w => by simp only [StripState.getCoord, hs4_v2c_eq]
     have hs4_ga : ∀ c, s4.getAtCoord c = st.getAtCoord c := fun c => by simp only [StripState.getAtCoord, hs4_v2c_eq]
     have hemb_old : ∀ u, st.hasVert u = true → canonicalEmb B st.flatRun d2' u = canonicalEmb B st.flatRun d2 u :=
@@ -4861,8 +4865,8 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
         rcases (hs4_he u (.t i)).mp huv with (⟨rfl, h⟩ | ⟨_, h⟩) | (⟨_, h⟩ | ⟨_, h⟩) | h0
         · dsimp only [v2] at h
           by_cases hadj : adjW = true
-          · rw [if_pos hadj] at h; cases h
-          · rw [if_neg hadj] at h; injection h with hi; subst hi; exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+          · rw [ite_eq_left hadj] at h; cases h
+          · rw [ite_eq_right hadj] at h; injection h with hi; subst hi; exact Or.inr (Or.inr ⟨rfl, rfl⟩)
         · cases h
         · cases h
         · cases h
@@ -4935,7 +4939,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
         have huv := hB4.sel_sub u husel
         rw [hs4_ge u huv]
         rcases (hs4_sel u).mp husel with rfl | husel0
-        · rw [if_pos rfl]
+        · rw [ite_eq_left rfl]
           have hx : x = x1 := by simp [d2', canonicalEmb] at huemb; exact huemb.symm
           subst x
           by_cases hadj : adjW = true
@@ -4972,7 +4976,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
             exact (Finset.card_le_card hsub).trans (d2X1_init_ext_le_four B hF.1 hw_mem hx1_sdiff hxw)
         · have huv0 := G.hstruct.sel_sub u husel0
           have hne : u ≠ .d2 1 := fun h => by rw [h, hnot_d21] at huv0; cases huv0
-          rw [if_neg hne]
+          rw [ite_eq_right hne]
           have hsub : unitNbs M.X x \ embedVOf (canonicalEmb B s4.flatRun d2') (s4.neighbors u) ⊆
               unitNbs M.X x \ embedVOf (canonicalEmb B st.flatRun d2) (st.neighbors u) := by
             refine Finset.sdiff_subset_sdiff (Finset.Subset.refl _) fun w hw => ?_
@@ -5020,8 +5024,8 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
             fun h => (by cases hm4.2.2.2.2.2.2.2.2.2.2.1.symm.trans h)⟩
           rw [hm4.2.2.2.2.2.2.1]
           by_cases hadj : adjW = true
-          · rw [if_pos hadj]; exact (hs4_he _ _).mpr (Or.inl (Or.inl ⟨rfl, by simp [v2, hadj]⟩))
-          · rw [if_neg hadj]
+          · rw [ite_eq_left hadj]; exact (hs4_he _ _).mpr (Or.inl (Or.inl ⟨rfl, by simp [v2, hadj]⟩))
+          · rw [ite_eq_right hadj]
             refine ⟨(hs4_he _ _).mpr (Or.inl (Or.inl ⟨rfl, by simp [v2, hadj]⟩)), ?_⟩
             cases hed : s4.hasEdge (.d2 1) (.d2 0)
             · rfl
@@ -5040,8 +5044,8 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
     have hc : (!st.hasWstar && st.getExt (VId.s 2) == 2 && st.getExt (VId.r 3) == 2 &&
         st.checkWitness wS_s2 wN_s2 false (some (VId.s 2)) &&
         st.checkWitness wS_r3 wN_r3 false (some (VId.r 3))) = true := by
-      by_contra hnc; rw [if_neg hnc] at happ; cases happ
-    rw [if_pos hc] at happ
+      by_contra hnc; rw [ite_eq_right hnc] at happ; cases happ
+    rw [ite_eq_left hc] at happ
     simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at hc
     rcases hc with ⟨⟨⟨⟨hws_f, hext_s2⟩, hext_r3⟩, hchk_s2⟩, hchk_r3⟩
     have hx1_f : st.hasX1 = false := by cases h : st.hasX1; rfl; have := (G.hstruct.d2_flags_ok.2.2.1 h).1; rw [hws_f] at this; cases this
@@ -5058,12 +5062,12 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
       cases notouch
       · simp only [Bool.false_eq_true, ↓reduceIte] at happ ⊢
         by_cases hnt : (st.installWstar.rigidSub != RigidSub.Zta && st.installWstar.rigidSub != RigidSub.Ztb) = true
-        · rw [if_pos hnt] at happ; cases happ
+        · rw [ite_eq_left hnt] at happ; cases happ
         · rw [hrig_eq_W] at hnt
           simp only [Bool.and_eq_true, rigidSub_bne_iff, not_and_or, not_not] at hnt; exact hnt
       · simp only [↓reduceIte] at happ ⊢
         by_cases hnt : (st.installWstar.rigidSub != RigidSub.Znt) = true
-        · rw [if_pos hnt] at happ; cases happ
+        · rw [ite_eq_left hnt] at happ; cases happ
         · rw [hrig_eq_W] at hnt
           by_contra hne; exact hnt ((rigidSub_bne_iff _ _).mpr hne)
     have hrig_in5 : st.rigidSub ∈ [RigidSub.Y2a, RigidSub.Y2b, RigidSub.Znt, RigidSub.Zta, RigidSub.Ztb] := by
@@ -5106,7 +5110,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
       simp only [Bool.false_eq_true, ↓reduceIte] at happ hrig_case
       have hcond_f : (stW.rigidSub != RigidSub.Zta && stW.rigidSub != RigidSub.Ztb) = false := by
         rw [hmW.2.2.2.2.2.2.1]; rcases hrig_case with h | h <;> rw [h] <;> decide
-      rw [if_neg (by rw [hcond_f]; decide)] at happ
+      rw [ite_eq_right (by rw [hcond_f]; decide)] at happ
       injection happ with hst'_eq; subst hst'_eq
       have hLm_mem : latPt (B.pPt 3) (B.eVec 3) (-1, 3) ∈ M.X := by
         rcases hrig_case with h | h
@@ -5126,7 +5130,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
       dsimp only at hguard
       have hrigZnt : st.rigidSub = .Znt := hrig_case
       have hcond_f : (stW.rigidSub != RigidSub.Znt) = false := by rw [hmW.2.2.2.2.2.2.1, hrigZnt]; decide
-      rw [if_neg (by rw [hcond_f]; decide)] at happ
+      rw [ite_eq_right (by rw [hcond_f]; decide)] at happ
       injection happ with hst'_eq; subst hst'_eq
       obtain ⟨L0, _, hfr0, _, _, hL03_mem'⟩ := geoInv_atCoord_ge3 G (c := (0, 3)) (by omega) hguard
       rw [hfr3] at hfr0; injection hfr0 with hp; injection hp with hL3 _; subst hL3
@@ -5200,8 +5204,8 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
         have hge1 : s3.getExt u = s1.getExt u := by simp only [StripState.getExt, hs3_ext_eq]
         rw [hge1, getExt_addVert hs0_B.ext_nodup hs0_B.ext_keys (.d2 2) 5 u hu1]
         by_cases hu2 : u = .d2 2
-        · rw [if_pos hu2, if_pos hu2, if_neg (by show ¬stW.hasVert (.d2 2) = true; rw [hnot_d22]; decide)]
-        · rw [if_neg hu2, if_neg hu2]; rfl
+        · rw [ite_eq_left hu2, ite_eq_left hu2, ite_eq_right (by show ¬stW.hasVert (.d2 2) = true; rw [hnot_d22]; decide)]
+        · rw [ite_eq_right hu2, ite_eq_right hu2]; rfl
       have hs3_gc : ∀ w, s3.getCoord w = stW.getCoord w := fun w => by simp only [StripState.getCoord, hs3_v2c_eq]
       have hs3_ga : ∀ c, s3.getAtCoord c = stW.getAtCoord c := fun c => by simp only [StripState.getAtCoord, hs3_v2c_eq]
       have hemb_old : ∀ u, stW.hasVert u = true → canonicalEmb B stW.flatRun d2' u = canonicalEmb B stW.flatRun d2 u :=
@@ -5320,7 +5324,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
           have huv := hB3.sel_sub u husel
           rw [hs3_ge u huv]
           rcases (hs3_sel u).mp husel with rfl | husel0
-          · rw [if_pos rfl]
+          · rw [ite_eq_left rfl]
             have hx : x = y1 := by simp [d2', canonicalEmb] at huemb; exact huemb.symm
             subst x
             have hr3_in : B.rPt 3 ∈ unitNbs M.X y1 ∩ embedVOf (canonicalEmb B s3.flatRun d2') (s3.neighbors (.d2 2)) :=
@@ -5335,7 +5339,7 @@ theorem applyD2Step_sound {M : MinimalCounterexample} {B : StripBreakData M} {b 
             omega
           · have huv0 := GW.hstruct.sel_sub u husel0
             have hne : u ≠ .d2 2 := fun h => by rw [h, hnot_d22] at huv0; cases huv0
-            rw [if_neg hne]
+            rw [ite_eq_right hne]
             have hsub : unitNbs M.X x \ embedVOf (canonicalEmb B s3.flatRun d2') (s3.neighbors u) ⊆
                 unitNbs M.X x \ embedVOf (canonicalEmb B stW.flatRun d2) (stW.neighbors u) := by
               refine Finset.sdiff_subset_sdiff (Finset.Subset.refl _) fun w hw => ?_
@@ -5437,14 +5441,14 @@ theorem checkRoundWellFormed_sound {M : MinimalCounterexample} {B : StripBreakDa
           intro s s_out hs heq
           simp only [List.foldl_cons] at heq ⊢
           by_cases hg : d2g s step = true
-          · rw [if_pos hg] at heq
+          · rw [ite_eq_left hg] at heq
             cases happ : s.applyD2Step step with
             | none => rw [happ] at heq; rw [hnone_d2] at heq; cases heq
             | some s_next =>
               rw [happ] at heq
               obtain ⟨d2s, Ps⟩ := hs
               exact ih s_next s_out (applyD2Step_sound Ps hg happ) heq
-          · rw [if_neg hg] at heq; rw [hnone_d2] at heq; cases heq
+          · rw [ite_eq_right hg] at heq; rw [hnone_d2] at heq; cases heq
       split
       · rename_i hnone; exact absurd (hnone.symm.trans hlat_rep) (by simp)
       · rename_i acts' hsome
@@ -5476,13 +5480,13 @@ theorem leaf_wf_contradiction {M : MinimalCounterexample} {B : StripBreakData M}
     · rfl
   dsimp only at hwf
   change (if !rigidOk then false else _) = true at hwf
-  rw [hrig_t, Bool.not_true, if_neg (by decide)] at hwf
+  rw [hrig_t, Bool.not_true, ite_eq_right (by decide)] at hwf
   have hrigid : (bucketSpec b).2.2.2.2 ≠ .none → ∃ R, 5 ≤ R ∧ R ≤ 7 ∧ leaf.fr = some (3, R) := by
     intro hne
     have hneq_f : ((bucketSpec b).2.2.2.2 == .none) = false := by
       cases h : ((bucketSpec b).2.2.2.2 == .none); rfl; exact (hne ((rigidSub_beq_iff _ _).mp h)).elim
     dsimp only [rigidOk] at hrig_t
-    rw [if_neg (by rw [hneq_f]; decide)] at hrig_t
+    rw [ite_eq_right (by rw [hneq_f]; decide)] at hrig_t
     cases hfr_c : leaf.fr with
     | none => rw [hfr_c] at hrig_t; cases hrig_t
     | some p =>
@@ -5512,8 +5516,8 @@ theorem leaf_wf_contradiction {M : MinimalCounterexample} {B : StripBreakData M}
     have htrace : ∃ stEnd, replayTrace st0 leaf.trace = some stEnd ∧ ExistsPostMergeInv B b stEnd := by
       dsimp only [replayTrace]
       by_cases hemp : leaf.trace.isEmpty = true
-      · rw [if_pos hemp]; exact ⟨st0, rfl, hinv0⟩
-      · rw [if_neg hemp] at hwf ⊢
+      · rw [ite_eq_left hemp]; exact ⟨st0, rfl, hinv0⟩
+      · rw [ite_eq_right hemp] at hwf ⊢
         set maxRd := leaf.trace.foldl (fun m s => max m (stepRound s)) 0
         have hnone_rd : ∀ (rds : List Nat),
             rds.foldl (fun (acc : Option StripState) rd =>
@@ -5550,8 +5554,8 @@ theorem leaf_wf_contradiction {M : MinimalCounterexample} {B : StripBreakData M}
             simp only [List.foldl_cons] at heq ⊢
             set rdSteps := leaf.trace.filter (fun stp => stepRound stp == rd)
             by_cases hr_emp : rdSteps.isEmpty = true
-            · rw [if_pos hr_emp] at heq ⊢; exact ih s s_out hs heq
-            · rw [if_neg hr_emp] at heq ⊢
+            · rw [ite_eq_left hr_emp] at heq ⊢; exact ih s s_out hs heq
+            · rw [ite_eq_right hr_emp] at heq ⊢
               cases hcr : checkRoundWellFormed s rdSteps with
               | none => rw [hcr] at heq; rw [hnone_rd] at heq; cases heq
               | some s_next =>

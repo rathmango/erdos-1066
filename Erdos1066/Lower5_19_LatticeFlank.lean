@@ -1,4 +1,8 @@
-import Erdos1066.Lower5_19_ClassII
+module
+
+public import Erdos1066.Lower5_19_ClassII
+
+@[expose] public section
 
 /-!
 # Pillar III (Part 1): General Lattice Flank Identifications, Caps, & Injectivity

@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_CirclePack
-import Erdos1066.Lower5_19_Cert
+module
+
+public import Erdos1066.Lower5_19_CirclePack
+public import Erdos1066.Lower5_19_Cert
+
+@[expose] public section
 
 /-!
 # First-Principles Tight-6 Forcing Semantics & Multi-Round Trace Soundness

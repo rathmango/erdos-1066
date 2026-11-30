@@ -1,7 +1,7 @@
 # A Self-Contained $\lceil 5n/19 \rceil$ Lower Bound for the Independence Number of Penny Graphs
 
 **Project 1066 — Erdős Problem #1066**  
-**Status:** **UNCONDITIONAL, 100% SELF-CONTAINED PASS + END-TO-END LEAN 4 FORMALIZATION** — Human proof & Python verifiers audited line-by-line by Independent Verifier Claude Code Opus `xhigh` ([CYCLE6ABIS_GATE5B_OPUS_AUDIT.md](verifications/CYCLE6ABIS_GATE5B_OPUS_AUDIT.md)); additionally formally proved **end-to-end in Lean 4 (`v4.33.1` + Mathlib)** directly on `Erdos1066.g` / `UnitDistancePlaneGraph` (`Erdos1066.lower_5_19 : (5 * n + 18) / 19 ≤ g n`, 24 modules, zero `sorry`, zero `native_decide`, standard kernel axioms `[propext, Classical.choice, Quot.sound]` only; see [`Erdos1066/Lower5_19_Main.lean`](../Erdos1066/Lower5_19_Main.lean)).
+**Status:** **UNCONDITIONAL, 100% SELF-CONTAINED PASS + END-TO-END LEAN 4 FORMALIZATION** — Human proof & Python verifiers audited line-by-line by Independent Verifier Claude Code Opus `xhigh` ([CYCLE6ABIS_GATE5B_OPUS_AUDIT.md](verifications/CYCLE6ABIS_GATE5B_OPUS_AUDIT.md)); additionally formally proved **end-to-end in Lean 4 (`v4.35.0` + Mathlib, Palomar-ready)** directly on `Erdos1066.g` / `UnitDistancePlaneGraph` (`Erdos1066.lower_5_19 : (5 * n + 18) / 19 ≤ g n`, 24 proof modules, zero `sorry`, zero `native_decide`, standard kernel axioms `[propext, Classical.choice, Quot.sound]` only; see [`Erdos1066/Lower5_19_Main.lean`](../Erdos1066/Lower5_19_Main.lean) and [`Challenge.lean`](../Challenge.lean)).
 
 ---
 

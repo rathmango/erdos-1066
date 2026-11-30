@@ -1,5 +1,9 @@
-import Erdos1066.Lower5_19_CirclePack
-import Mathlib.Topology.Connected.PathConnected
+module
+
+public import Erdos1066.Lower5_19_CirclePack
+public import Mathlib.Topology.Connected.PathConnected
+
+@[expose] public section
 
 /-!
 # Polygonal Jordan Separation, Simple-Polygon Angle Sum, and Outer-Face Walk (`T-AB`)
@@ -162,8 +166,8 @@ lemma ccwAngle_add_symm {u v : Plane}
     fun h => hne (unit_eq_of_unitAngle_eq hu hv h)
   unfold ccwAngle
   rcases lt_or_gt_of_ne hne_ang with hlt | hgt
-  · rw [if_pos (by linarith), if_neg (by linarith)]; ring
-  · rw [if_neg (by linarith), if_pos (by linarith)]; ring
+  · rw [ite_eq_left (by linarith), ite_eq_right (by linarith)]; ring
+  · rw [ite_eq_right (by linarith), ite_eq_left (by linarith)]; ring
 
 lemma cos_ccwAngle {u v : Plane}
     (hu : u 0 ^ 2 + u 1 ^ 2 = 1) (hv : v 0 ^ 2 + v 1 ^ 2 = 1) :
@@ -1288,9 +1292,9 @@ lemma ccwAngle_polarVec_of_Ioo {u : Plane} (hu : u 0 ^ 2 + u 1 ^ 2 = 1) {δ : �
   unfold ccwAngle
   rcases hmod with h1 | h2'
   · rw [show unitAngle (polarVec (unitAngle u + δ)) = unitAngle u + δ from h1,
-      if_pos (by linarith)]; ring
+      ite_eq_left (by linarith)]; ring
   · rw [show unitAngle (polarVec (unitAngle u + δ)) = unitAngle u + δ - 2 * Real.pi from h2',
-      if_neg (by linarith)]; ring
+      ite_eq_right (by linarith)]; ring
 
 /-- Every unit vector `v` equals `polarVec (unitAngle u + ccwAngle u v)`. -/
 lemma eq_polarVec_ccwAngle {u v : Plane}
@@ -2436,8 +2440,8 @@ theorem rightSideVal_eq_not_leftSideVal (P : SimplePoly) :
     have hR := connect_side ε ε (abs_of_pos hε) (abs_of_pos hε)
       (by have heq : ε * (-(u 1)) * ε = (ε * ε) * (-(u 1)) := by ring
           rw [heq]; positivity)
-    rw [if_neg (by linarith)] at hL
-    rw [if_pos hε] at hR
+    rw [ite_eq_right (by linarith)] at hL
+    rw [ite_eq_left hε] at hR
     rw [← hL, ← hR]; exact hflip
   · have hL := connect_side (-ε) ε (by rw [abs_neg, abs_of_pos hε]) (abs_of_pos hε)
       (by have heq : (-ε) * (-(u 1)) * ε = (ε * ε) * u 1 := by ring
@@ -2445,8 +2449,8 @@ theorem rightSideVal_eq_not_leftSideVal (P : SimplePoly) :
     have hR := connect_side ε (-ε) (abs_of_pos hε) (by rw [abs_neg, abs_of_pos hε])
       (by have heq : ε * (-(u 1)) * (-ε) = (ε * ε) * u 1 := by ring
           rw [heq]; positivity)
-    rw [if_pos hε] at hL
-    rw [if_neg (by linarith)] at hR
+    rw [ite_eq_left hε] at hL
+    rw [ite_eq_right (by linarith)] at hR
     rw [← hL, ← hR]
     cases h1 : inPoly P mL <;> cases h2 : inPoly P mR <;> rw [h1, h2] at hflip <;> simp at hflip ⊢
 
@@ -2531,7 +2535,7 @@ theorem lexMin_angle_ne_pi_and_leftSideVal (P : SimplePoly) {i0 : Fin P.verts.le
         rw [Real.cos_two_pi_sub] at this; linarith
     · left
       have h1 : unitAngle w = Real.pi / 2 := by
-        unfold unitAngle; rw [if_pos (le_of_lt hy), hx0, Real.arccos_zero]
+        unfold unitAngle; rw [ite_eq_left (le_of_lt hy), hx0, Real.arccos_zero]
       linarith
   have hout_ang := ang_rh hout hout_rh
   have hin_ang := ang_rh hin hin_rh

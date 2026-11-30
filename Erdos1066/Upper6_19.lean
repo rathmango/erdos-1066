@@ -1,5 +1,9 @@
-import Erdos1066.Pollack
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Erdos1066.Pollack
+public import Mathlib.Order.Filter.AtTopBot.Basic
+
+@[expose] public section
 
 /-!
 # The `6 / 19` Upper Bound via Disjoint Copies of `G₁₉`
@@ -108,11 +112,11 @@ theorem g19_dist_ge_one {i j : Fin 19} (hij : i ≠ j) :
   set B := (g19DistSqCoeff i j).2
   have h36 : (36 : ℝ) ≤ (A : ℝ) + (B : ℝ) * Real.sqrt 6 := by
     by_cases hB : 0 ≤ B
-    · rw [if_pos hB] at hcert
+    · rw [ite_eq_left hB] at hcert
       have hcr : (0 : ℝ) ≤ 1000 * ((A : ℝ) - 36) + 2449 * (B : ℝ) := by exact_mod_cast hcert
       have hBr : (0 : ℝ) ≤ (B : ℝ) := by exact_mod_cast hB
       nlinarith
-    · rw [if_neg hB] at hcert
+    · rw [ite_eq_right hB] at hcert
       have hcr : (0 : ℝ) ≤ 1000 * ((A : ℝ) - 36) + 2450 * (B : ℝ) := by exact_mod_cast hcert
       have hBr : (B : ℝ) < 0 := by exact_mod_cast (not_le.mp hB)
       nlinarith

@@ -1,5 +1,9 @@
-import Erdos1066.Pollack
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Erdos1066.Pollack
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+@[expose] public section
 
 /-!
 # Core Analytic & Algebraic Lemmas for `g(n) ≥ ⌈5n / 19⌉` (`PROOF_5_19.md`)

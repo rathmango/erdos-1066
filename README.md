@@ -2,7 +2,7 @@
 
 **Researcher:** Mingyu Jeong ([ORCID: 0009-0004-7781-2004](https://orcid.org/0009-0004-7781-2004))
 
-Independent mathematical research on **Erdős Problem #1066** (minimum independence ratio of unit-distance / penny graphs in $\mathbb{R}^2$), combining rigorous analytic proofs, outward-rounded interval arithmetic, independent computational certification, and **100% pure-kernel Lean 4 (`v4.33.1` + Mathlib)** formalization.
+Independent mathematical research on **Erdős Problem #1066** (minimum independence ratio of unit-distance / penny graphs in $\mathbb{R}^2$), combining rigorous analytic proofs, outward-rounded interval arithmetic, independent computational certification, and **100% pure-kernel Lean 4 (`v4.35.0` + Mathlib, Palomar-compatible `module` suite)** formalization.
 
 ## Problem Statement
 
@@ -32,7 +32,7 @@ strictly improving the published Swanepoel (2002) bound $8/31 \approx 0.258065$ 
 
 ### 2. Complete `sorry`-Free, Pure-Kernel Lean 4 Formalization Suite (`Erdos1066/`)
 
-All modules compile under Lean `v4.33.1` + Mathlib matching DeepMind [`FormalConjectures/ErdosProblems/1066.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1066.lean), with **ZERO `sorry`**, **ZERO `native_decide`**, and **standard kernel axioms only** (`propext`, `Classical.choice`, `Quot.sound`):
+All modules compile under Lean `v4.35.0` + Mathlib matching DeepMind [`FormalConjectures/ErdosProblems/1066.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1066.lean), with **ZERO `sorry`** (outside Palomar's `Challenge.lean` statement surface), **ZERO `native_decide`**, and **standard kernel axioms only** (`propext`, `Classical.choice`, `Quot.sound`):
 
 | Module | Formalized Theorems | Proof Method |
 |---|---|---|
@@ -52,7 +52,7 @@ All modules compile under Lean `v4.33.1` + Mathlib matching DeepMind [`FormalCon
 | [`Erdos1066/Lower5_19_LatticeFlank.lean`](Erdos1066/Lower5_19_LatticeFlank.lean) + [`Lower5_19_Invariant.lean`](Erdos1066/Lower5_19_Invariant.lean) + [`Lower5_19_Preservation.lean`](Erdos1066/Lower5_19_Preservation.lean) + [`Lower5_19_Steps.lean`](Erdos1066/Lower5_19_Steps.lean) | `PostMergeInv.toDetailedSoundModel`, `refreshAll_sound`, `initState_sound`, `round_latSteps_sound`, `applyD2Step_sound`, `checkRoundWellFormed_sound`, `leaf_wf_contradiction` | Layer-2 Pillar III: concrete two-phase geometric invariant (`GeoInv` $\to$ `PostMergeInv`), flank-alias unification, speculative-edge invariance, Lemma C padded overlap, and multi-round replay soundness |
 | [`Erdos1066/Lower5_19_Main.lean`](Erdos1066/Lower5_19_Main.lean) | **`Erdos1066.lower_5_19 : (5 * n + 18) / 19 ≤ g n`**, **`lower_5_19_mul`**, **`lower_5_19_real`**, `all_leaves_wf`, `exists_bucketHyp` | **End-to-end pure-kernel proof of $g(n) \ge \lceil 5n/19 \rceil$ directly on `Erdos1066.g` / `UnitDistancePlaneGraph`!** Pure-kernel `decide` trace well-formedness across all 19 buckets (912 leaves, 256 steps) + Round-0 `Classical.em` dispatcher |
 
-> **End-to-End Formalization Status (Zero Gaps, Standard Axioms Only):** **Every** main theorem in this repository — **`Erdos1066.lower_5_19` ($\lceil 5n/19 \rceil \le g(n)$)**, `pollack_lower`, `g_eleven_le_four`, `upper_6_19`, `pach_toth`, and `R7/R10/R13/R16_impossible` — is now an **end-to-end, unconditional, `sorry`-free Lean 4 (`v4.33.1`) theorem** proved directly on `Erdos1066.g` / `UnitDistancePlaneGraph` (`Erdos1066/Defs.lean`), across **24 Lean modules** (`~42.5k` lines, `3,223` build jobs, `0` warnings, `0` `native_decide`), depending solely on Lean's standard kernel axioms `[propext, Classical.choice, Quot.sound]`. In parallel, the complete human-readable manuscript ([docs/PROOF_5_19.md](docs/PROOF_5_19.md), [paper/main.tex](paper/main.tex)), 50-digit outward-rounded interval certifier (`certify_5_19_intervals.py`), and standalone Python stdlib verifier (`verify_cert_5_19_standalone.py`) provide independent dual-engine verification.
+> **End-to-End Formalization & Palomar Registry Readiness:** **Every** main theorem in this repository — **`Erdos1066.lower_5_19` ($\lceil 5n/19 \rceil \le g(n)$)**, `pollack_lower`, `g_eleven_le_four`, `upper_6_19`, `pach_toth`, and `R7/R10/R13/R16_impossible` — is an **end-to-end, unconditional, `sorry`-free Lean 4 (`v4.35.0`, `module` system) theorem** proved directly on `Erdos1066.g` / `UnitDistancePlaneGraph` (`Erdos1066/Defs.lean`), across **24 proof modules** + root + Palomar [`Challenge.lean`](Challenge.lean) / [`Solution.lean`](Solution.lean) (`~42.7k` lines, `3,358` build jobs, `0` warnings outside `Challenge.lean`, `0` `native_decide`), depending solely on Lean's standard kernel axioms `[propext, Classical.choice, Quot.sound]`, and verified by `lake comparator` against [`comparator.json`](comparator.json) (targeting **solely** the three headline `5/19` theorems). In parallel, the complete human-readable manuscript ([docs/PROOF_5_19.md](docs/PROOF_5_19.md), [paper/main.tex](paper/main.tex)), 50-digit outward-rounded interval certifier (`certify_5_19_intervals.py`), and standalone Python stdlib verifier (`verify_cert_5_19_standalone.py`) provide independent dual-engine verification.
 
 ### 3. arXiv-Ready LaTeX Manuscript & `5/19` Triple-Barrier Analysis (`paper/`)
 
@@ -74,12 +74,13 @@ All modules compile under Lean `v4.33.1` + Mathlib matching DeepMind [`FormalCon
 ## Quick Verification
 
 ```bash
-# Verify the entire Lean 4 suite (requires Lean v4.33.1 via elan; pure-kernel `decide` modules use
+# Verify the entire Lean 4 suite (requires Lean v4.35.0 via elan; pure-kernel `decide` modules use
 # elevated `maxHeartbeats`/`maxRecDepth` resource limits and take ~7 min from a clean build)
 lake exe cache get
 lake build
-# Optional: independent kernel replay over all 25 modules via Lean's `leanchecker`
-lake env leanchecker Erdos1066
+# Optional: independent kernel replay & Palomar Comparator check
+lake env leanchecker Solution
+lake comparator --config=comparator.json
 
 # Run the independent Python certificate, interval, barrier & LaTeX verification checks
 uv run --directory experiments pytest -v

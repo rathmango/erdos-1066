@@ -1,5 +1,9 @@
-import Erdos1066.Pollack
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Erdos1066.Pollack
+public import Mathlib.Order.Filter.AtTopBot.Basic
+
+@[expose] public section
 
 /-!
 # Pach–Tóth (1996) `5 / 16` Upper Bound
@@ -33,9 +37,9 @@ open SimpleGraph Filter
 
 namespace Erdos1066
 
-private abbrev ptM : ℤ := 1940987
-private abbrev ptK : ℤ := 5822961  -- 3 * ptM
-private abbrev ptD : ℤ := 12916956
+abbrev ptM : ℤ := 1940987
+abbrev ptK : ℤ := 5822961  -- 3 * ptM
+abbrev ptD : ℤ := 12916956
 
 /-- Exact integer-scaled coordinates `(xb, xc, ya, yd)` of the 16-vertex Pach–Tóth block `B₁₆`
 (with `α` at `t₁ = 1/11` and `β₁` at `t₂ = -1/6` on `x² + 3y² = 1`):
@@ -98,14 +102,14 @@ noncomputable def b16Pt1 (i : Fin 16) : Plane := b16PtOf (b16Coord1 i)
 noncomputable def b16Tau : Plane := b16PtOf b16TauCoord
 
 /-- Symmetric orthogonal reflection entries `a₀₀, a₀₁` and shift `p₁` for the glide-reflection `T`. -/
-private noncomputable def b16A00 : ℝ :=
+noncomputable def b16A00 : ℝ :=
   ((11896983 : ℝ) + (85 : ℝ) * Real.sqrt (ptK : ℝ)) / (ptD : ℝ)
 
-private noncomputable def b16A01 : ℝ :=
+noncomputable def b16A01 : ℝ :=
   ((-281605 : ℝ) * Real.sqrt 3 + (3591 : ℝ) * Real.sqrt (ptM : ℝ)) / (ptD : ℝ)
 
-private noncomputable def b16P1x : ℝ := (18750420 : ℝ) * Real.sqrt 3 / (ptD : ℝ)
-private noncomputable def b16P1y : ℝ := (52084500 : ℝ) / (ptD : ℝ)
+noncomputable def b16P1x : ℝ := (18750420 : ℝ) * Real.sqrt 3 / (ptD : ℝ)
+noncomputable def b16P1y : ℝ := (52084500 : ℝ) / (ptD : ℝ)
 
 /-- Glide-reflection `T(x, y) = A(x, y) + p₁` where `A = [[a₀₀, a₀₁], [a₀₁, -a₀₀]]`. -/
 noncomputable def b16Glide (p : Plane) : Plane :=
@@ -358,7 +362,7 @@ private lemma sqrtK_ge_of_cert {A B c : ℤ}
   obtain ⟨hlo, hhi⟩ := sqrtK_bounds
   set cD2 : ℝ := (c : ℝ) * (ptD : ℝ) ^ 2
   by_cases hB : 0 ≤ B
-  · rw [if_pos hB] at h
+  · rw [ite_eq_left hB] at h
     have hr : (0 : ℝ) ≤ 100 * ((A : ℝ) - cD2) + 241308 * (B : ℝ) := by
       have h' : (0 : ℝ) ≤ 100 * ((A : ℝ) - (c : ℝ) * (ptD : ℝ) * (ptD : ℝ)) + 241308 * (B : ℝ) := by
         exact_mod_cast h
@@ -369,7 +373,7 @@ private lemma sqrtK_ge_of_cert {A B c : ℤ}
       rw [show 241308 * (B : ℝ) = 100 * ((B : ℝ) * ((241308 : ℝ) / 100)) by ring]
       exact mul_le_mul_of_nonneg_left h1 (by norm_num)
     linarith
-  · rw [if_neg hB] at h
+  · rw [ite_eq_right hB] at h
     have hr : (0 : ℝ) ≤ 100 * ((A : ℝ) - cD2) + 241309 * (B : ℝ) := by
       have h' : (0 : ℝ) ≤ 100 * ((A : ℝ) - (c : ℝ) * (ptD : ℝ) * (ptD : ℝ)) + 241309 * (B : ℝ) := by
         exact_mod_cast h
@@ -388,7 +392,7 @@ private lemma sqrtK_le_of_cert {A B c : ℤ}
   obtain ⟨hlo, hhi⟩ := sqrtK_bounds
   set cD2 : ℝ := (c : ℝ) * (ptD : ℝ) ^ 2
   by_cases hB : 0 ≤ B
-  · rw [if_pos hB] at h
+  · rw [ite_eq_left hB] at h
     have hr : (0 : ℝ) ≤ 100 * (cD2 - (A : ℝ)) - 241309 * (B : ℝ) := by
       have h' : (0 : ℝ) ≤ 100 * ((c : ℝ) * (ptD : ℝ) * (ptD : ℝ) - (A : ℝ)) - 241309 * (B : ℝ) := by
         exact_mod_cast h
@@ -399,7 +403,7 @@ private lemma sqrtK_le_of_cert {A B c : ℤ}
       rw [show 241309 * (B : ℝ) = 100 * ((B : ℝ) * ((241309 : ℝ) / 100)) by ring]
       exact mul_le_mul_of_nonneg_left h1 (by norm_num)
     linarith
-  · rw [if_neg hB] at h
+  · rw [ite_eq_right hB] at h
     have hr : (0 : ℝ) ≤ 100 * (cD2 - (A : ℝ)) - 241308 * (B : ℝ) := by
       have h' : (0 : ℝ) ≤ 100 * ((c : ℝ) * (ptD : ℝ) * (ptD : ℝ) - (A : ℝ)) - 241308 * (B : ℝ) := by
         exact_mod_cast h
@@ -618,7 +622,7 @@ lemma b16_indep_le_five_add_psi (idx : Finset (Fin 16))
   by_cases h9 : (9 : Fin 16) ∈ idx
   · by_cases h15 : (15 : Fin 16) ∈ idx
     · -- Both output ports present: ψ = 1, cover B₁₆ by 5 triangles + {9}
-      have hpsi : b16Psi idx = 1 := if_pos ⟨h9, h15⟩
+      have hpsi : b16Psi idx = 1 := ite_eq_left ⟨h9, h15⟩
       rw [hpsi]
       set T1 := idx ∩ ({0, 3, 4} : Finset (Fin 16))
       set T2 := idx ∩ ({1, 2, 5} : Finset (Fin 16))
@@ -772,10 +776,10 @@ private lemma telescope_potential (q : ℕ) (a ψ : ℕ → ℕ)
         omega
   have hq := hmain q le_rfl
   by_cases hq0 : 0 < q
-  · rw [dif_pos hq0] at hq
+  · rw [dite_eq_left hq0] at hq
     have hp := hpsi (q - 1) (by omega)
     omega
-  · rw [dif_neg hq0] at hq
+  · rw [dite_eq_right hq0] at hq
     omega
 
 private lemma dist_ge_of_x_sep_pt {p q : Plane} (h : 1 ≤ |p 0 - q 0|) : 1 ≤ dist p q := by
@@ -921,12 +925,12 @@ theorem pach_toth_exact (n : ℕ) : g n ≤ 5 * (n / 16) + 1 + n % 16 := by
     rw [hsum_eq]
     refine telescope_potential q aNat ψNat ?_ ?_ ?_
     · intro m hm
-      simp only [aNat, ψNat, dif_pos hm]
+      simp only [aNat, ψNat, dite_eq_left hm]
       exact b16_indep_le_five_add_psi (blk ⟨m, hm⟩) (hblk_ind ⟨m, hm⟩)
     · intro m hm
-      simp only [aNat, ψNat, dif_pos (show m < q by omega), dif_pos hm]
+      simp only [aNat, ψNat, dite_eq_left (show m < q by omega), dite_eq_left hm]
       by_cases hboth : (9 : Fin 16) ∈ blk ⟨m, by omega⟩ ∧ (15 : Fin 16) ∈ blk ⟨m, by omega⟩
-      · have hpsi1 : b16Psi (blk ⟨m, by omega⟩) = 1 := if_pos hboth
+      · have hpsi1 : b16Psi (blk ⟨m, by omega⟩) = 1 := ite_eq_left hboth
         rw [hpsi1]
         have h0 : (0 : Fin 16) ∉ blk ⟨m + 1, hm⟩ := hif_excl m hm 9 0 (by decide) hboth.1
         have h3 : (3 : Fin 16) ∉ blk ⟨m + 1, hm⟩ := hif_excl m hm 9 3 (by decide) hboth.1
@@ -934,11 +938,11 @@ theorem pach_toth_exact (n : ℕ) : g n ≤ 5 * (n / 16) + 1 + n % 16 := by
         have h6 : (6 : Fin 16) ∉ blk ⟨m + 1, hm⟩ := hif_excl m hm 15 6 (by decide) hboth.2
         have hle4 := b16_indep_le_four_of_blocked (blk ⟨m + 1, hm⟩) (hblk_ind ⟨m + 1, hm⟩) h0 h2 h3 h6
         omega
-      · have hpsi0 : b16Psi (blk ⟨m, by omega⟩) = 0 := if_neg hboth
+      · have hpsi0 : b16Psi (blk ⟨m, by omega⟩) = 0 := ite_eq_right hboth
         rw [hpsi0, add_zero]
         exact b16_indep_le_five_add_psi (blk ⟨m + 1, hm⟩) (hblk_ind ⟨m + 1, hm⟩)
     · intro m hm
-      simp only [ψNat, dif_pos hm, b16Psi]
+      simp only [ψNat, dite_eq_left hm, b16Psi]
       split_ifs <;> omega
   have hrem_le : rem.card ≤ r := by
     calc rem.card ≤ (Finset.univ : Finset (Fin r)).card := Finset.card_le_univ _

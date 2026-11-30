@@ -37,4 +37,4 @@ structural/numerical linter, and ready-to-upload arXiv & Overleaf submission bun
 - 50-digit outward-rounded interval certifier: `uv run --directory experiments python scripts/certify_5_19_intervals.py`
 - Zero-shared-code standalone verifier: `uv run --directory experiments python scripts/verify_cert_5_19_standalone.py`
 - $5/19$ triple-barrier verification script: `uv run --directory experiments python scripts/probe_7_barrier_above_5_19.py`
-- End-to-end pure-kernel Lean 4 formalization suite (`v4.33.1`, 24 modules, `Erdos1066.lower_5_19`, zero `sorry`, zero `native_decide`, standard kernel axioms only): `lake build`
+- End-to-end pure-kernel Lean 4 formalization suite (`v4.35.0`, 24 proof modules + Palomar `Challenge.lean`/`Solution.lean`, `Erdos1066.lower_5_19`, zero `sorry`, zero `native_decide`, standard kernel axioms only): `lake build`
