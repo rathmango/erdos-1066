@@ -1,0 +1,46 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{1}
+
+\bibitem{erdosproblems1066}
+Thomas~F. Bloom, \emph{Erd\H{o}s {P}roblem \#1066},
+  \url{https://www.erdosproblems.com/1066}, Accessed November 2026.
+
+\bibitem{csizmadia1998}
+Gy\"orgy Csizmadia, \emph{On the independence number of minimum distance
+  graphs}, Discrete \& Computational Geometry \textbf{20} (1998), no.~2,
+  179--187.
+
+\bibitem{erdos1975}
+Paul Erd\H{o}s, \emph{On some problems of elementary and combinatorial
+  geometry}, Annali di Matematica Pura ed Applicata (4) \textbf{103} (1975),
+  99--108.
+
+\bibitem{formalconjectures}
+{Google DeepMind}, \emph{Formal {C}onjectures:
+  \texttt{FormalConjectures/ErdosProblems/1066.lean}},
+  \url{https://github.com/google-deepmind/formal-conjectures}, 2025--2026.
+
+\bibitem{pach1996}
+J\'anos Pach and G\'eza T\'oth, \emph{On the independence number of coin
+  graphs}, Geombinatorics \textbf{6} (1996), no.~1, 30--33.
+
+\bibitem{pfender2012}
+Florian Pfender, \emph{Comment on ``{S}mall 4-chromatic coin graphs''},
+  MathOverflow, \url{https://mathoverflow.net/questions/92883}, April 2012,
+  11-vertex 4-chromatic penny graph construction with $\alpha = 4$.
+
+\bibitem{pollack1985}
+Richard Pollack, \emph{Increasing the minimum distance of a set of points},
+  Journal of Combinatorial Theory, Series A \textbf{40} (1985), no.~2, 450.
+
+\bibitem{swanepoel2002}
+Konrad~J. Swanepoel, \emph{Independence numbers of planar contact graphs},
+  Discrete \& Computational Geometry \textbf{28} (2002), no.~4, 649--670.
+
+\end{thebibliography}

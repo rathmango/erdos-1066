@@ -10,3 +10,7 @@ import Erdos1066.Lower5_19_Cert
 import Erdos1066.Lower5_19_CirclePack
 import Erdos1066.Lower5_19_Soundness
 import Erdos1066.Lower5_19_Intervals
+import Erdos1066.Lower5_19_PolygonalJordan
+import Erdos1066.Lower5_19_PolygonAngleSum
+import Erdos1066.Lower5_19_OuterFace
+import Erdos1066.Lower5_19_OuterStrip

@@ -1,3 +1,4 @@
+\pdfoutput=1
 \documentclass[11pt,reqno]{amsart}
 
 \usepackage[T1]{fontenc}
@@ -9,9 +10,8 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{microtype}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
-
 \usepackage[margin=1.05in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -36,7 +36,7 @@
 \newcommand{\occ}{\mathrm{occ}}
 \newcommand{\ext}{\mathrm{ext}}
 
-\title[A Self-Contained $\lceil 5n/19 \rceil$ Lower Bound for Penny Graphs]{A Self-Contained $\lceil 5n/19 \rceil$ Lower Bound for the Independence Number of Penny Graphs, with Lean~4 Verification and a Sharpness Barrier}
+\title[A Self-Contained \texorpdfstring{$\lceil 5n/19 \rceil$}{ceil(5n/19)} Lower Bound for Penny Graphs]{A Self-Contained \texorpdfstring{$\lceil 5n/19 \rceil$}{ceil(5n/19)} Lower Bound for the Independence Number of Penny Graphs, with Lean~4 Verification and a Sharpness Barrier}
 
 \author{Mingyu Jeong}
 \address{Independent Researcher (ORCID: 0009-0004-7781-2004)}
@@ -48,13 +48,11 @@
 \begin{document}
 
 \begin{abstract}
-Let $g(n)$ be the largest integer $m$ such that every unit-distance (penny) graph $G(P)$ on $n$ points $P \subset \R^2$ with pairwise Euclidean distances $|x-y| \ge 1$ contains an independent set of size at least $m$ (Erd\H{o}s Problem~\#1066). We give a self-contained proof that
+Let $g(n)$ be the largest integer $m$ such that every penny (unit-distance) graph on $n$ points $P \subset \R^2$ with pairwise distances $|x-y| \ge 1$ has an independent set of size at least $m$ (Erd\H{o}s Problem~\#1066). We prove in a self-contained way that
 \[
   g(n) \;\ge\; \left\lceil \frac{5n}{19} \right\rceil \;\approx\; 0.263158\,n \qquad (\forall n \ge 1),
 \]
-strictly improving Pollack's $n/4$, Csizmadia's $9n/35$, Swanepoel's $8n/31$, and recent $7n/27$ and $6n/23$ bounds. Our argument requires no external unrefereed preprints: Appendix~\ref{app:strip} proves from scratch the entire $k=5$ boundary-curvature and second-layer single-break strip reduction via a zero-topology Directed 3-Edge Angle-Sum Lemma. All boundary-limiting geometric caps (including an exact closed-form proof for the rigid $h=3$ grain boundary across all $\tau_5 \in [0,\pi/3)$) are proved analytically; the remaining compact strictly-interior caps in $\Q(\sqrt{3},\sqrt{11})$ are certified with outward-rounded 50-digit interval arithmetic (70,579 decided comparisons, 0 ambiguous) and independently re-certified directly inside Lean~4's pure kernel; and the exhaustive 912-leaf combinatorial case tree (860 Round-0 leaves and 52 forced leaves, 256 forcing steps) is verified both by a standalone standard-library verifier and by pure-kernel \texttt{decide} in Lean~4.
-
-As companions in Section~\ref{sec:formal}, we provide: (i)~a \texttt{sorry}-free, pure-kernel Lean~4 formalization suite (standard axioms only, zero \texttt{native\_decide}) covering Pollack's bound, Pfender's $G_{11}$, $6/19$, rhombus-ring impossibilities $R_7, R_{10}, R_{13}, R_{16}$, the Pach--T\'oth $5/16$ upper bound, and the Layer-1 Euclidean, forcing-semantics, interval-arithmetic, and 912-leaf certificate components of our $5/19$ proof; (ii)~an exact parity-graded algebraic realization of the Pach--T\'oth $B_{16}$ glide-reflection strip in $\Q(\sqrt{3},\sqrt{1940987})$ proving $g(n) \le 5\lfloor n/16 \rfloor + 1 + (n \bmod 16)$; and (iii)~a verified triple mathematical barrier demonstrating that $5/19$ is an exact zero-slack wall for outer-boundary strip deletion and equality forcing.
+improving Pollack's $n/4$, Csizmadia's $9n/35$, Swanepoel's $8n/31$, and recent $7n/27$ and $6n/23$ bounds. Appendix~\ref{app:strip} establishes the $k=5$ outer-boundary curvature and single-break strip reduction from scratch via a Directed 3-Edge Angle-Sum Lemma, with no external unrefereed dependencies. Boundary-limiting caps (including a closed-form proof for rigid $h=3$ across all $\tau_5 \in [0,\pi/3)$) are analytic; compact interior caps in $\Q(\sqrt{3},\sqrt{11})$ are certified via outward-rounded 50-digit interval arithmetic (70,579 decided checks) and independently inside Lean~4's pure kernel; and the 912-leaf case tree (860 Round-0, 52 forced, 256 steps) is verified both standalone and by kernel \texttt{decide} in Lean~4. Section~\ref{sec:formal} complements the proof with a \texttt{sorry}-free pure-kernel Lean~4 suite, an exact $\Q(\sqrt{3},\sqrt{1940987})$ realization of the Pach--T\'oth $5/16$ strip, and a triple barrier showing $5/19$ is a zero-slack wall for outer-boundary strip deletion.
 \end{abstract}
 
 \maketitle
@@ -91,7 +89,7 @@ Theorem~\ref{thm:main} is proved in a completely self-contained manner, relying 
 Section~\ref{sec:formal} presents our companion results: the pure-kernel Lean~4 formalization suite (with an explicit, transparent boundary between verified Lean theorems and the paper's planar-topology reduction), an exact algebraic realization of the Pach--T\'oth $5/16$ strip in $\Q(\sqrt{3},\sqrt{1940987})$, and a verified triple mathematical barrier explaining why $5/19$ is a sharp zero-slack wall for outer-boundary strip deletion.
 
 % ============================================================================
-\section{Minimal Counterexample and Strip Reduction at $k=5$}\label{sec:strip}
+\section{Minimal Counterexample and Strip Reduction at \texorpdfstring{$k=5$}{k=5}}\label{sec:strip}
 % ============================================================================
 
 Assume for a contradiction that Theorem~\ref{thm:main} fails, and choose a counterexample $G = G(P)$ with minimum $n = |V(G)|$. For $S \subseteq V(G)$, write $N(S) := \{v \in V(G) \setminus S : \exists u \in S,\; uv \in E(G)\}$.
@@ -388,7 +386,7 @@ Table~\ref{tab:leaves} summarizes the exhaustive verification of all $912$ leave
 \end{proof}
 
 % ============================================================================
-\section{Lean~4 Formalization, Exact $5/16$ Companion, and the $5/19$ Barrier}\label{sec:formal}
+\section{Lean~4 Formalization, Exact \texorpdfstring{$5/16$}{5/16} Companion, and the \texorpdfstring{$5/19$}{5/19} Barrier}\label{sec:formal}
 % ============================================================================
 
 \subsection{Pure-Kernel Lean~4 Formalization Suite}\label{sec:lean}
@@ -409,7 +407,7 @@ Alongside the self-contained proof of Theorem~\ref{thm:main}, we developed a \te
 While Pollack's lower bound, $G_{11}$, $6/19$, Pach--T\'oth's $5/16$, and rhombus-ring impossibilities are end-to-end Lean~4 theorems directly on \texttt{g}, Theorem~\ref{thm:main} is \emph{not yet} an end-to-end Lean~4 theorem on \texttt{g}. The remaining unformalized bridge comprises: (i)~Layer~2 planar outer-face topology (Jordan-curve planarity, simple outer cycle, and polygon interior-angle sum in Lemmas~\ref{lem:A1}, \ref{lem:A3}--\ref{lem:A6}); (ii)~the remaining strip geometry and single-break reduction (applications of Lemma~\ref{lem:A2}, Lemmas~\ref{lem:A7}--\ref{lem:A12}, the strip-angle derivation of Lemma~\ref{lem:31}, Lemma~\ref{lem:32}, Lemma~\ref{lem:33} outside the \texttt{Re-sep} core, Lemma~\ref{lem:34} neighbor-count integration, and the reductions of Lemmas~\ref{lem:41} and \ref{lem:42}(2)--(4) from strip configurations to the certified parameter boxes); and (iii)~construction of the initial geometric invariant / \texttt{DetailedSoundModel} from a minimal counterexample and verification of its preservation across round refreshes. The unconditional proof of Theorem~\ref{thm:main} is complete in Sections~\ref{sec:strip}--\ref{sec:cert} and Appendices~\ref{app:strip}--\ref{app:prov}.
 \end{remark}
 
-\subsection{Exact Parity-Graded $\Q(\sqrt{3},\sqrt{1940987})$ Realization of the $5/16$ Pach--T\'oth Strip}\label{sec:pachtoth}
+\subsection{Exact Parity-Graded \texorpdfstring{$\Q(\sqrt{3},\sqrt{1940987})$}{Q(sqrt(3), sqrt(1940987))} Realization of the \texorpdfstring{$5/16$}{5/16} Pach--T\'oth Strip}\label{sec:pachtoth}
 To formalize the Pach--T\'oth~\cite{pach1996} $5/16$ upper bound without floating-point approximations, we constructed an exact algebraic realization of the 16-vertex glide-reflection block $B_{16}$ (Figure~\ref{fig:pt}) in the parity-graded biquadratic field $\Q(\sqrt{3}, \sqrt{M})$ with $M := 1940987$, $K := 3M = 5822961$, and common denominator $D := 12916956$:
 \begin{itemize}
   \item Every vertex $v_i \in B_{16}$ ($0 \le i \le 15$) has exact coordinates $x_i = (x_{b,i}\sqrt{3} + x_{c,i}\sqrt{M})/D$ and $y_i = (y_{a,i} + y_{d,i}\sqrt{K})/D$ (using rational ellipse parameters $t_1 = 1/11$ and $t_2 = -1/6$ on $x^2 + 3y^2 = 1$).
@@ -428,7 +426,7 @@ To formalize the Pach--T\'oth~\cite{pach1996} $5/16$ upper bound without floatin
   \label{fig:pt}
 \end{figure}
 
-\subsection{The $5/19$ Triple Barrier for Outer-Boundary Strip Deletion}\label{sec:barrier}
+\subsection{The \texorpdfstring{$5/19$}{5/19} Triple Barrier for Outer-Boundary Strip Deletion}\label{sec:barrier}
 A natural question is whether the same outer-boundary strip-deletion and equality-forcing paradigm can push $g(n)/n$ strictly above $5/19$ (for instance to $19/72$, $14/53$, $9/34$, or $4/15$). Computational and structural verification (\texttt{experiments/scripts/probe\_7\_barrier\_above\_5\_19.py}) establishes three simultaneous walls at $c = 5/19$:
 
 \begin{enumerate}[label=\textbf{Wall \arabic*.},leftmargin=*,align=left]
@@ -441,7 +439,7 @@ Surpassing $5/19$ therefore requires a genuinely new mechanism beyond one-sided 
 
 % ============================================================================
 \appendix
-\section{Self-Contained Proof of Proposition~\ref{prop:23} at $k=5$}\label{app:strip}
+\section{Self-Contained Proof of Proposition~\ref{prop:23} at \texorpdfstring{$k=5$}{k=5}}\label{app:strip}
 % ============================================================================
 
 This appendix proves every structural and geometric lemma needed for Proposition~\ref{prop:23} directly from elementary plane geometry, Lemma~\ref{lem:21}, and Corollary~\ref{cor:22} ($|N(S)| \ge 3|S|$ for $1 \le |S| \le 5$).
@@ -584,7 +582,7 @@ again contradicting $\sum_{k=1}^{7} \tau_k < \frac{\pi}{3}$.
 
 Table~\ref{tab:prov} maps every rule implemented in the standalone verifier (\texttt{verify\_cert\_5\_19\_standalone.py}) and its Lean~4 counterpart (\texttt{Erdos1066/Lower5\_19\_Cert.lean}) one-to-one to a proved theorem or interval certificate in this paper.
 
-\begin{table}[h]
+\begin{table}[ht]
   \centering
   \small
   \caption{One-to-one provenance of every certificate-verifier rule.}

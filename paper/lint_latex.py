@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = ROOT / "paper"
 TEX_PATH = PAPER_DIR / "main.tex"
 BIB_PATH = PAPER_DIR / "references.bib"
+BBL_PATH = PAPER_DIR / "main.bbl"
 CERT_PATH = ROOT / "experiments" / "certificates" / "cert_5_19.json"
 
 
@@ -203,7 +204,50 @@ def check_citations(clean: str) -> tuple[list[str], int, int]:
     unused = sorted(bib_keys - cited_keys)
     if unused:
         errors.append(f"Uncited entries in references.bib: {unused}")
+
+    # Also verify pre-compiled arXiv main.bbl matches references.bib & cited_keys 1-to-1
+    if not BBL_PATH.exists():
+        errors.append(f"Missing arXiv bibliography file {BBL_PATH}")
+    else:
+        bbl_text = BBL_PATH.read_text()
+        bbl_keys = set(re.findall(r"\\bibitem\{([^}]+)\}", bbl_text))
+        if bbl_keys != bib_keys:
+            errors.append(
+                f"main.bbl keys mismatch references.bib: missing={sorted(bib_keys - bbl_keys)}, extra={sorted(bbl_keys - bib_keys)}"
+            )
+        depth = 0
+        for ch in bbl_text:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth < 0:
+                    errors.append("main.bbl: unmatched closing brace")
+                    break
+        if depth != 0:
+            errors.append(f"main.bbl: unbalanced braces (net {depth})")
     return errors, len(bib_keys), len(cited_keys)
+
+
+def check_arxiv_readiness(raw: str) -> tuple[list[str], int]:
+    errors: list[str] = []
+    first5 = "\n".join(raw.splitlines()[:5])
+    if r"\pdfoutput=1" not in first5:
+        errors.append("arXiv AutoTeX: \\pdfoutput=1 must appear within the first 5 lines of main.tex")
+    geo_pos = raw.find("geometry}")
+    hyp_pos = raw.find("hyperref}")
+    if geo_pos != -1 and hyp_pos != -1 and geo_pos > hyp_pos:
+        errors.append("Package order: load geometry before hyperref")
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", raw, flags=re.S)
+    abs_len = 0
+    if not m:
+        errors.append("Missing \\begin{abstract}...\\end{abstract}")
+    else:
+        abs_text = re.sub(r"\s+", " ", m.group(1)).strip()
+        abs_len = len(abs_text)
+        if abs_len > 1800:
+            errors.append(f"Abstract length {abs_len} exceeds safe 1800-char budget (arXiv limit 1920)")
+    return errors, abs_len
 
 
 def check_figures(clean: str) -> tuple[list[str], int]:
@@ -289,11 +333,14 @@ def main() -> int:
     all_errors.extend(fig_errs)
     all_errors.extend(check_hygiene(clean))
     all_errors.extend(check_numerical_consistency(raw))
+    arxiv_errs, abs_len = check_arxiv_readiness(raw)
+    all_errors.extend(arxiv_errs)
 
     print(f"LaTeX Lint Summary for {TEX_PATH.relative_to(ROOT)}:")
     print(f"  Lines      : {len(raw.splitlines())}")
+    print(f"  Abstract   : {abs_len} / 1920 chars")
     print(f"  Labels/Refs: {n_labels} labels, {n_refs} references")
-    print(f"  Citations  : {n_cited}/{n_bib} bib entries cited")
+    print(f"  Citations  : {n_cited}/{n_bib} bib entries cited (main.bbl 1-to-1 verified)")
     print(f"  Figures    : {n_figs} validated PDF figures")
     print(f"  Errors     : {len(all_errors)}")
     if all_errors:

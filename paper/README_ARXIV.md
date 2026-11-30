@@ -1,28 +1,35 @@
-# arXiv Manuscript & Reproducibility Package (`paper/`)
+# arXiv Manuscript & Submission Package (`paper/`)
 
 This directory contains the self-contained LaTeX manuscript for the improved lower bound
 $g(n) \ge \lceil 5n/19 \rceil$ on Erdős Problem #1066, together with its exact-coordinate
-vector figure generator, structural/numerical linter, and full verification links.
+vector figure generator, pre-compiled `amsplain` bibliography (`main.bbl`), automated
+structural/numerical linter, and ready-to-upload arXiv & Overleaf submission bundles.
 
 ## Contents
 
-- `main.tex` — Complete `amsart` manuscript (arXiv-standard packages only: `amsmath`, `amssymb`, `amsthm`, `mathtools`, `booktabs`, `array`, `graphicx`, `hyperref`, `enumitem`, `xcolor`, `microtype`, `geometry`).
-- `references.bib` — BibTeX bibliography.
+- `main.tex` — Complete `amsart` manuscript (`\pdfoutput=1` on line 1, `geometry` before `hyperref`, `\texorpdfstring` PDF-bookmark guards, abstract $< 1{,}800$ chars; arXiv-standard packages only).
+- `main.bbl` — Exact `amsplain`-formatted bibliography matched 1-to-1 to `references.bib` (used directly by arXiv AutoTeX).
+- `references.bib` — Source BibTeX database (8 entries: 7 published/archived primary sources plus MathOverflow #92883).
+- `ARXIV_METADATA.txt` — Copy-paste metadata for the arXiv web submission form (title, author, ORCID, primary/cross-list categories, MSC 2020 codes, comments, plain-TeX abstract $< 1{,}920$ chars).
 - `generate_figures.py` — Zero-dependency pure-Python generator producing exact-coordinate vector PDFs (`figures/fig1..fig4.pdf`) and SVGs (`figures/fig1..fig4.svg`).
-- `lint_latex.py` — Strict structural, delimiter, label/ref/cite, PDF figure, and numerical-consistency validator cross-checking `main.tex` against `references.bib`, `figures/`, and `experiments/certificates/cert_5_19.json`.
-- `figures/fig1_strip_break.pdf` — Anchored $k=5$ boundary strip & break pentagon ($h=2$).
-- `figures/fig2_lemma_D1.pdf` — Rigid $h=3$ closed-form Lemma 3.4 (D1) geometry.
-- `figures/fig3_lemma_D2.pdf` — Rigid $h=2$ $\mathbb{Q}(\sqrt{3},\sqrt{11})$ grain boundary & Lemma 4.2(1) collision.
-- `figures/fig4_pach_toth_g11.pdf` — Exact parity-graded $\mathbb{Q}(\sqrt{3},\sqrt{1940987})$ Pach–Tóth $B_{16}$ glide-reflection strip & Pfender $G_{11}$.
+- `lint_latex.py` — Strict validator checking delimiters, environments, labels/refs, `.bib`/`.bbl` parity, `\pdfoutput=1`/package order, abstract length, `pdfinfo` figure validation, and numerical ground truth against `cert_5_19.json`.
+- `build_arxiv_bundle.py` — Deterministic bundler generating `arxiv_submission.tar.gz` (POSIX tar: `main.tex`, `main.bbl`, `figures/fig1..fig4.pdf`) and `overleaf_project.zip` (includes `references.bib`).
 
-## Building the PDF (on any TeXLive / Overleaf / arXiv system)
+## 3-Step Visual Preview & arXiv Submission Checklist
 
-```bash
-cd paper
-python3 generate_figures.py
-python3 lint_latex.py
-pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
-```
+1. **Regenerate & Validate Bundles Locally:**
+   ```bash
+   python3 paper/generate_figures.py
+   python3 paper/build_arxiv_bundle.py
+   ```
+2. **30-Second Visual Preview (Overleaf or Local TeX Live):**
+   - Upload `paper/overleaf_project.zip` to Overleaf (Menu → Upload Project) and click **Recompile** (`pdfLaTeX`).
+   - Verify: zero errors, zero `hyperref` bookmark warnings (check Appendix A heading), zero undefined citations/references, crisp figures (`fig1..fig4`), clean table layout (`tab:leaves`, `tab:prov`).
+   - *(Optional)* Download Overleaf's `Logs and output files → Other logs and files → output.bbl` and diff against `paper/main.bbl` if you want to confirm exact `amsplain.bst` byte parity.
+3. **Upload to arXiv:**
+   - Upload `paper/arxiv_submission.tar.gz` at `https://arxiv.org/submit`.
+   - Click **Process Files** and inspect arXiv's rendered preview PDF page-by-page.
+   - Copy-paste Title, Authors, Categories (`math.CO`, cross-list `math.MG`, `cs.LO`), MSC 2020 (`52C10, 05C69; 05C10, 68V20`), Comments, and Abstract from `paper/ARXIV_METADATA.txt`.
 
 ## Ancillary Verification Artifacts (Repository Root)
 
