@@ -16,7 +16,7 @@ $$\lim_{n \to \infty} \frac{g(n)}{n}.$$
 
 ## Major Results Achieved
 
-### 1. New World-Record Lower Bound: $g(n) \ge \lceil 5n / 19 \rceil$ (`v1.0-proof-5-19`)
+### 1. Improved Lower Bound: $g(n) \ge \lceil 5n / 19 \rceil$ (`v1.0-proof-5-19`)
 
 We established an **unconditional, 100% self-contained proof** of:
 
@@ -44,15 +44,27 @@ All modules compile under Lean `v4.33.1` + Mathlib matching DeepMind [`FormalCon
 | [`Erdos1066/RhombusImpossibility.lean`](Erdos1066/RhombusImpossibility.lean) | `R7_impossible`, `R10_impossible`, `R13_impossible`, `R16_impossible` | Pure 2D inner-product proof (zero trigonometry) |
 | [`Erdos1066/Lower5_19_Analytic.lean`](Erdos1066/Lower5_19_Analytic.lean) | `lemma_2_1_contradiction`, `lemma_2_1_equality_forcing`, `lemma_A_2_directed_strict`, `lemma_3_1_super_t_contradiction`, `lemma_3_3_re_sep`, `lemma_3_4_D1_part1/2/3`, `lemma_4_2_1_Lm23_collides_wstar` | Exact algebraic & real-analytic cores of selected $5/19$ lemmas from `PROOF_5_19.md` |
 | [`Erdos1066/Lower5_19_CertData.lean`](Erdos1066/Lower5_19_CertData.lean) + [`Erdos1066/Lower5_19_Cert.lean`](Erdos1066/Lower5_19_Cert.lean) | `cert_valid_hz_count` (384), `cert_leaf_counts` (912 / 860 / 52 / 256), `cert_partition_complete`, `cert_all_912_leaves_verified`, `checkWitness_final_sound`, `checkWitness_force_sound` | Pure-kernel `decide` verification of all 19 buckets (912 leaves, 256 forcing steps) + per-witness `SoundModel` bridge to Lemma 2.1 |
+| [`Erdos1066/Lower5_19_CirclePack.lean`](Erdos1066/Lower5_19_CirclePack.lean) | `unit_circle_arc_packing`, `unit_circle_card_le_six`, `deg_six_forces_hexagon`, `lemma_3_1_extra_neighbors_le_two`, `lemma_4_2_1_deg_Lm13_le_five` | Branch-cut-free full-circle `Real.arccos` bijection on `Plane`, regular-hexagon pinning, abstract buffered-arc Lemma 3.1 cap, and full Euclidean proof of Lemma 4.2(1) |
+| [`Erdos1066/Lower5_19_Soundness.lean`](Erdos1066/Lower5_19_Soundness.lean) | `detailed_nb_upper`, `detailed_final_contradiction`, `detailed_force_exact_cover`, `tight_six_forces_deg_six`, `tight_six_forces_eisenstein_sites`, `replayTrace_contradiction`, `all_912_leaves_contradiction` | Per-vertex `DetailedSoundModel`, first-principles tight-6 degree/Eisenstein-lattice pinning, and trace-scoped `replayTrace` induction over any geometric invariant |
+| [`Erdos1066/Lower5_19_Intervals.lean`](Erdos1066/Lower5_19_Intervals.lean) | `cert1_D2_Y1_s2_cap` .. `cert9_D2_Znt_t3_zero`, `cert10_lemma_C_pair_overlap`, `cert12a_wstar/x1pin/x1/y/y1_sep`, `cert12b_left_end_sep`, `cert12c_right_end_sep` | Pure-kernel `Int`-scaled (`S = 10^6`) interval arithmetic (`Real.cos_bound`/`Real.sin_bound`, zero `arccos`/`atan2`, zero `native_decide`) re-certifying all Class II lemmas (Certs 1–10 & all clauses of Cert 12a/b/c) directly on `Plane` |
 
-> **Formalization Scope (Explicit Boundary):** `pollack_lower`/`pollack_lower_real`, `g_eleven_le_four`, `upper_6_19`, `pach_toth`, and `R7/R10/R13/R16_impossible` are **end-to-end** Lean 4 theorems directly on `UnitDistancePlaneGraph` / `g`. By contrast, **`g(n) ≥ ⌈5n/19⌉` is not yet an end-to-end Lean 4 theorem**: its complete unconditional proof lives in [docs/PROOF_5_19.md](docs/PROOF_5_19.md) + the 50-digit outward-rounded interval certifier (`certify_5_19_intervals.py`) + standalone verifier (`verify_cert_5_19_standalone.py`), independently audited PASS at Gate 5b ([CYCLE6ABIS_GATE5B_OPUS_AUDIT.md](docs/verifications/CYCLE6ABIS_GATE5B_OPUS_AUDIT.md)). In Lean 4, `Lower5_19_Analytic` formalizes the algebraic/real-analytic computational cores of Lemmas 2.1, 2.2, A.2, 3.1, 3.3, 3.4(D1), and 4.2(1), while `Lower5_19_Cert` kernel-verifies the entire 912-leaf / 256-step certificate replay plus the per-witness `SoundModel` soundness bridge; the Euclidean-to-`StripState` reduction (Appendix A beyond A.2, Lemma 3.2/B, Lemma 3.3 flat-vs-nonflat bounds, Lemma 4.1/C, Lemma 4.2(2)–(4) interval Certs 1–12, and forcing-chain `SoundModel` preservation) is assumed via `SoundModel` in Lean. Independent Gate 6 audit: [CYCLE6B_GATE6_OPUS_LEAN_AUDIT.md](docs/verifications/CYCLE6B_GATE6_OPUS_LEAN_AUDIT.md).
+> **Formalization Scope (Explicit Boundary):** `pollack_lower`/`pollack_lower_real`, `g_eleven_le_four`, `upper_6_19`, `pach_toth`, and `R7/R10/R13/R16_impossible` are **end-to-end** Lean 4 theorems directly on `UnitDistancePlaneGraph` / `g`. By contrast, **`g(n) ≥ ⌈5n/19⌉` is not yet an end-to-end Lean 4 theorem**: its complete unconditional proof lives in [docs/PROOF_5_19.md](docs/PROOF_5_19.md) (and the arXiv manuscript [paper/main.tex](paper/main.tex)) + the 50-digit outward-rounded interval certifier (`certify_5_19_intervals.py`) + standalone verifier (`verify_cert_5_19_standalone.py`), independently audited PASS at Gate 5b ([CYCLE6ABIS_GATE5B_OPUS_AUDIT.md](docs/verifications/CYCLE6ABIS_GATE5B_OPUS_AUDIT.md)). In Lean 4, the Layer-1 modules (`Lower5_19_Analytic`, `Lower5_19_CirclePack`, `Lower5_19_Cert`, `Lower5_19_Soundness`, `Lower5_19_Intervals`) kernel-verify the analytic/algebraic cores, unit-circle arc packing & regular-hexagon pinning, all Class II interval certificates (Certs 1–10 & all clauses of Cert 12a/b/c) directly on `Plane`, first-principles tight-6 Eisenstein site forcing, and the complete 912-leaf / 256-step case tree; the remaining unformalized bridge comprises (i) Layer-2 planar outer-face topology (Jordan-curve planarity, simple outer cycle, and polygon interior-angle sum in Appendix A Lemmas A.1, A.3–A.6), (ii) the remaining strip geometry and single-break reduction (applications of Lemma A.2, Lemmas A.7–A.12, the strip-angle derivation of Lemma 3.1, Lemma 3.2, Lemma 3.3 outside `Re-sep`, Lemma 3.4 neighbor-count integration / Cert 11, and the Lemma 4.1 & 4.2(2)–(4) reductions to the certified parameter boxes), and (iii) constructing the initial geometric invariant / `DetailedSoundModel` from a counterexample and verifying its preservation across round refreshes.
+
+### 3. arXiv-Ready LaTeX Manuscript & `5/19` Triple-Barrier Analysis (`paper/`)
+
+- **Complete self-contained manuscript:** [`paper/main.tex`](paper/main.tex) (`amsart`, Appendices A & B, §6 Lean 4 companion, exact $\mathbb{Q}(\sqrt{3},\sqrt{1940987})$ Pach–Tóth $B_{16}$ realization, and §6.3 `5/19` triple-barrier analysis), [`paper/references.bib`](paper/references.bib), [`paper/README_ARXIV.md`](paper/README_ARXIV.md).
+- **Exact-coordinate vector figures:** [`paper/generate_figures.py`](paper/generate_figures.py) $\to$ `paper/figures/fig1..fig4.{pdf,svg}` (zero external dependencies).
+- **Automated LaTeX linter:** [`paper/lint_latex.py`](paper/lint_latex.py) (0 structural, delimiter, reference, citation, figure, or numerical errors).
+- **Sharpness & Triple-Barrier Probe:** [`experiments/scripts/probe_7_barrier_above_5_19.py`](experiments/scripts/probe_7_barrier_above_5_19.py) confirming all three simultaneous walls at $c = 5/19$ (92 five-set $N_{\mathrm{pess}} = 15$ and 4 ten-set $N_{\mathrm{pess}} = 29$ forcing witnesses — 96 total — die for every $c > 5/19$; 86 terminal leaves sit at exact $5/19$ with zero slack; one-sided $L=5$ stalls at $1/4$, one-sided $L=6$ stalls at $6/23$, two-sided $L=5, 6$ close at $4/15, 7/26$, and 2-interval chord exclusion fails Lemma A.3 at deficit $6 = 6$).
+- **Independent Adversarial Verification (Gate 7 / Gate 7b):** [`docs/verifications/CYCLE7_GATE7_OPUS_AUDIT.md`](docs/verifications/CYCLE7_GATE7_OPUS_AUDIT.md) (unconditional PASS — 14/14 Gate 7 findings closed; 3,211 Lean build jobs with 0 warnings; 145/145 public Layer-1 theorems verified standard-axiom-only / 27 axiom-free pure kernel `decide`).
 
 ---
 
 ## Repository Layout
 
-- `Erdos1066/` — Lean 4 definitions and verified (`sorry`-free, pure-kernel) proofs
-- `experiments/` — Python verification suite, 50-digit interval arithmetic certifier, standalone verifier, and frozen certificates (`pytest` 17/17 passing)
+- `Erdos1066/` — Lean 4 definitions and verified (`sorry`-free, pure-kernel) proofs (12 modules)
+- `paper/` — arXiv-ready LaTeX manuscript, exact vector figure generator, and automated linter
+- `experiments/` — Python verification suite, 50-digit interval arithmetic certifier, standalone verifier, `5/19` barrier probe, and frozen certificates (`pytest` 17/17 passing)
 - `docs/` — Self-contained proof manuscript (`PROOF_5_19.md`), abduction debate logs (`docs/debates/`), and independent adversarial audit reports (`docs/verifications/`)
 
 ## Quick Verification
@@ -62,8 +74,10 @@ All modules compile under Lean `v4.33.1` + Mathlib matching DeepMind [`FormalCon
 lake exe cache get
 lake build
 
-# Run the independent Python certificate & interval verification test suite
+# Run the independent Python certificate, interval, barrier & LaTeX verification checks
 uv run --directory experiments pytest -v
 uv run --directory experiments python scripts/verify_cert_5_19_standalone.py
 uv run --directory experiments python scripts/certify_5_19_intervals.py
+uv run --directory experiments python scripts/probe_7_barrier_above_5_19.py
+python3 paper/lint_latex.py
 ```

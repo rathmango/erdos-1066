@@ -1,0 +1,616 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\usepackage[margin=1.05in]{geometry}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\Npess}{N_{\mathrm{pess}}}
+\newcommand{\occ}{\mathrm{occ}}
+\newcommand{\ext}{\mathrm{ext}}
+
+\title[A Self-Contained $\lceil 5n/19 \rceil$ Lower Bound for Penny Graphs]{A Self-Contained $\lceil 5n/19 \rceil$ Lower Bound for the Independence Number of Penny Graphs, with Lean~4 Verification and a Sharpness Barrier}
+
+\author{Mingyu Jeong}
+\address{Independent Researcher (ORCID: 0009-0004-7781-2004)}
+\email{mingyu@enhanz.io}
+
+\subjclass[2020]{Primary 52C10, 05C69; Secondary 05C10, 68V20}
+\keywords{Erd\H{o}s Problem \#1066, penny graphs, unit-distance graphs, independence number, interval arithmetic, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $g(n)$ be the largest integer $m$ such that every unit-distance (penny) graph $G(P)$ on $n$ points $P \subset \R^2$ with pairwise Euclidean distances $|x-y| \ge 1$ contains an independent set of size at least $m$ (Erd\H{o}s Problem~\#1066). We give a self-contained proof that
+\[
+  g(n) \;\ge\; \left\lceil \frac{5n}{19} \right\rceil \;\approx\; 0.263158\,n \qquad (\forall n \ge 1),
+\]
+strictly improving Pollack's $n/4$, Csizmadia's $9n/35$, Swanepoel's $8n/31$, and recent $7n/27$ and $6n/23$ bounds. Our argument requires no external unrefereed preprints: Appendix~\ref{app:strip} proves from scratch the entire $k=5$ boundary-curvature and second-layer single-break strip reduction via a zero-topology Directed 3-Edge Angle-Sum Lemma. All boundary-limiting geometric caps (including an exact closed-form proof for the rigid $h=3$ grain boundary across all $\tau_5 \in [0,\pi/3)$) are proved analytically; the remaining compact strictly-interior caps in $\Q(\sqrt{3},\sqrt{11})$ are certified with outward-rounded 50-digit interval arithmetic (70,579 decided comparisons, 0 ambiguous) and independently re-certified directly inside Lean~4's pure kernel; and the exhaustive 912-leaf combinatorial case tree (860 Round-0 leaves and 52 forced leaves, 256 forcing steps) is verified both by a standalone standard-library verifier and by pure-kernel \texttt{decide} in Lean~4.
+
+As companions in Section~\ref{sec:formal}, we provide: (i)~a \texttt{sorry}-free, pure-kernel Lean~4 formalization suite (standard axioms only, zero \texttt{native\_decide}) covering Pollack's bound, Pfender's $G_{11}$, $6/19$, rhombus-ring impossibilities $R_7, R_{10}, R_{13}, R_{16}$, the Pach--T\'oth $5/16$ upper bound, and the Layer-1 Euclidean, forcing-semantics, interval-arithmetic, and 912-leaf certificate components of our $5/19$ proof; (ii)~an exact parity-graded algebraic realization of the Pach--T\'oth $B_{16}$ glide-reflection strip in $\Q(\sqrt{3},\sqrt{1940987})$ proving $g(n) \le 5\lfloor n/16 \rfloor + 1 + (n \bmod 16)$; and (iii)~a verified triple mathematical barrier demonstrating that $5/19$ is an exact zero-slack wall for outer-boundary strip deletion and equality forcing.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}\label{sec:intro}
+% ============================================================================
+
+A \emph{penny graph} (or \emph{minimum-distance graph}) $G = G(P)$ is formed from a finite point set $P \subset \R^2$ satisfying $|x-y| \ge 1$ for all distinct $x, y \in P$ by placing an edge between $x$ and $y$ whenever $|x-y| = 1$. Equivalently, $G(P)$ is the contact graph of congruent closed disks of diameter~$1$ with pairwise disjoint interiors. Let $\alpha(G)$ denote the independence number of $G$, and define
+\[
+  g(n) \;:=\; \min\bigl\{\alpha(G(P)) : P \subset \R^2,\; |P| = n,\; |x-y| \ge 1\text{ for } x \neq y\bigr\}.
+\]
+In 1975, Erd\H{o}s~\cite{erdos1975} asked for estimates on $g(n)$ and in particular for the asymptotic independence ratio $\lim_{n\to\infty} g(n)/n$ (Erd\H{o}s Problem~\#1066~\cite{erdosproblems1066}; formalized as a benchmark in~\cite{formalconjectures}).
+
+On the lower-bound side, Pollack~\cite{pollack1985} observed in 1985 that every penny graph has minimum degree at most~$3$, yielding $g(n) \ge \lceil n/4 \rceil$ immediately by greedy deletion (independently of the Four Color Theorem). Csizmadia~\cite{csizmadia1998} improved this to $g(n) \ge 9n/35 \approx 0.257143\,n$ via outer-boundary curvature analysis, and Swanepoel~\cite{swanepoel2002} refined the method to $g(n) \ge 8n/31 \approx 0.258065\,n$. More recently, unpublished forum announcements on Erd\H{o}s Problem~\#1066~\cite{erdosproblems1066} extended the boundary-strip method to $7n/27 \approx 0.259259\,n$ and $6n/23 \approx 0.260870\,n$. On the upper-bound side, a 19-vertex disk packing yields $g(n) \le 6n/19 + O(1)$, Pfender~\cite{pfender2012} constructed a 4-chromatic 11-vertex penny graph $G_{11}$ with $\alpha(G_{11}) = 4$, and Pach and T\'oth~\cite{pach1996} constructed a 16-vertex strip construction yielding $g(n) \le \lceil 5n/16 \rceil + O(1) \approx 0.3125\,n$, which remains the sharpest known upper bound.
+
+\begin{theorem}[Main Lower Bound]\label{thm:main}
+For every finite set $P \subset \R^2$ with pairwise Euclidean distances $|x-y| \ge 1$ ($x \neq y$), its penny graph $G(P)$ satisfies
+\[
+  \alpha(G(P)) \;\ge\; \left\lceil \frac{5|P|}{19} \right\rceil.
+\]
+Equivalently, $g(n) \ge \lceil 5n/19 \rceil \approx 0.263158\,n$ for every integer $n \ge 1$.
+\end{theorem}
+
+\subsection*{Self-Containment and Verification Architecture}
+Theorem~\ref{thm:main} is proved in a completely self-contained manner, relying on no unrefereed external preprints and remaining logically independent of all small-$n$ computational searches:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Self-contained $k=5$ boundary reduction (Section~\ref{sec:strip} and Appendix~\ref{app:strip}):} We re-prove from scratch the entire outer-boundary curvature, defect-counting, and second-layer single-break strip reduction directly at expansion threshold $k=5$, anchored by an algebraic Directed 3-Edge Angle-Sum Lemma (Lemma~\ref{lem:A2}) that requires no topological simple-quadrilateral hypotheses.
+  \item \textbf{Class~I analytic boundary-limiting lemmas (Section~\ref{sec:class1}):} Every geometric bound that approaches a degenerate boundary (Super-Lemma~\ref{lem:31} on $t_i$, Break-Pair Cap Lemma~\ref{lem:32}, strict separation Lemma~\ref{lem:33}, and the closed-form rigid $h=3$ grain-boundary Lemma~\ref{lem:34} valid uniformly over all $\tau_5 \in [0,\pi/3)$) is proved purely analytically.
+  \item \textbf{Class~II compact interior caps via interval arithmetic (Section~\ref{sec:class2}):} The remaining compact strictly-interior configurations in the rigid $h=2$ algebraic frame over $\Q(\sqrt{3},\sqrt{11})$ have strict distance margins $\ge 0.039$ away from~$1$. They are verified with zero floating-point heuristics both in 50-digit outward-rounded \texttt{mpmath.iv} interval arithmetic (70,579 explicitly decided comparisons, 0 ambiguous) and independently in pure-kernel integer-scaled interval arithmetic inside Lean~4 (\texttt{Erdos1066/Lower5\_19\_Intervals.lean}).
+  \item \textbf{Exhaustive 912-leaf certificate (Section~\ref{sec:cert} and Appendix~\ref{app:prov}):} All $384$ valid $(h,z)$ strip configurations partition cleanly into $912$ leaves ($860$ Round-0 leaves and $52$ forced leaves, $256$ forcing steps total), stored in a frozen JSON certificate (\texttt{cert\_5\_19.json}, SHA-256 prefix \texttt{c86579204c23d2fb}) replayed both by an independent Python standard-library verifier and by pure-kernel \texttt{decide} in Lean~4. Every single verifier rule traces one-to-one to a proved lemma or certificate in Appendix~\ref{app:prov}.
+\end{enumerate}
+
+Section~\ref{sec:formal} presents our companion results: the pure-kernel Lean~4 formalization suite (with an explicit, transparent boundary between verified Lean theorems and the paper's planar-topology reduction), an exact algebraic realization of the Pach--T\'oth $5/16$ strip in $\Q(\sqrt{3},\sqrt{1940987})$, and a verified triple mathematical barrier explaining why $5/19$ is a sharp zero-slack wall for outer-boundary strip deletion.
+
+% ============================================================================
+\section{Minimal Counterexample and Strip Reduction at $k=5$}\label{sec:strip}
+% ============================================================================
+
+Assume for a contradiction that Theorem~\ref{thm:main} fails, and choose a counterexample $G = G(P)$ with minimum $n = |V(G)|$. For $S \subseteq V(G)$, write $N(S) := \{v \in V(G) \setminus S : \exists u \in S,\; uv \in E(G)\}$.
+
+\begin{lemma}[Deletion and Equality-Forcing Principle]\label{lem:21}
+For every nonempty independent set $S \subseteq V(G)$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{(Contradiction)} $5|N(S)| > 14|S|$, i.e., $14|S| - 5|N(S)| \le -1$.
+  \item \emph{(Equality Forcing)} If an a priori upper bound $\Npess(S) \ge |N(S)|$ satisfies $5(\Npess(S) - 1) \le 14|S|$, then $|N(S)| = \Npess(S)$ must hold with equality; no counted neighbor in $\Npess(S)$ may be absent or double-counted.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+If $5|N(S)| \le 14|S|$, then $G' := G - (S \cup N(S))$ has fewer than $n$ vertices, so by minimality of~$G$,
+\[
+  \alpha(G) \;\ge\; |S| + \alpha(G') \;\ge\; |S| + \frac{5}{19}\bigl(n - |S| - |N(S)|\bigr) \;=\; \frac{5n + 14|S| - 5|N(S)|}{19} \;\ge\; \frac{5n}{19},
+\]
+contradicting $\alpha(G) < \lceil 5n/19 \rceil$. Part~(2) follows immediately: if $|N(S)| \le \Npess(S) - 1$, then $5|N(S)| \le 5(\Npess(S) - 1) \le 14|S|$, contradicting~(1).
+\end{proof}
+
+\begin{corollary}[Expansion for $1 \le |S| \le 5$]\label{cor:22}
+Every independent set $S \subseteq V(G)$ with $1 \le |S| \le 5$ satisfies $|N(S)| \ge 3|S|$. In particular, $\delta(G) \ge 3$.
+\end{corollary}
+\begin{proof}
+If $1 \le k \le 5$ and $|N(S)| \le 3k - 1$, then $5|N(S)| \le 15k - 5 \le 14k$, contradicting Lemma~\ref{lem:21}(1).
+\end{proof}
+
+\begin{proposition}[Self-Contained Boundary Strip and Single-Break Reduction at $k=5$]\label{prop:23}
+The straight-line drawing of $G$ is planar, $\Delta(G) \le 6$, $G$ is $2$-connected, and the outer-face boundary is a simple cycle. Identifying $\R^2 \cong \C$ with $\omega := e^{i\pi/3}$ and applying a reflection of the plane if necessary (reversing boundary orientation while keeping the interior of $G$ to the left of the counterclockwise boundary walk), the outer boundary contains consecutive vertices $p_{-1}, p_0, p_1, \dots, p_7, p_8$ with unit boundary vectors $e_j := p_{j+1} - p_j$ ($0 \le j \le 7$) and clockwise turns $\tau_j \ge 0$ defined by $e_j = e_{j-1} e^{-i\tau_j}$ ($1 \le j \le 7$) such that:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Anchored Nonconcave Triangular Run of Length $7$:} $\deg(p_0) = 3$, $\deg(p_i) = 4$ for $1 \le i \le 7$, $\sum_{i=1}^{7} \tau_i < \pi/3$, every edge $p_j p_{j+1}$ ($0 \le j \le 7$) is triangular with unique interior equilateral apex $q_j = p_j + \omega e_j$, and either $\deg(p_{-1}) = 3$ or ($\deg(p_{-1}) = 4$ and $p_{-1} p_0$ is triangular with apex $q_0$). Unconditionally,
+  \[
+    N(p_{-1}) \subseteq \{p_0, q_0\} \cup U_{-1}, \qquad |U_{-1}| \le 2.
+  \]
+  \item \textbf{Second-Layer Outward Neighbors:} For $1 \le i \le 6$, $q_i$ has at most two neighbors outside $\{p_i, p_{i+1}, q_{i-1}, q_{i+1}\}$; for $1 \le i \le 5$, $q_i$ has \emph{exactly two} such outward neighbors $r_i, s_i$ in counterclockwise cyclic order $q_{i+1}, s_i, r_i, q_{i-1}, p_i, p_{i+1}$ around $q_i$ (retaining $q_{i\pm 1}$ as reference directions even when $q_i q_{i\pm 1} \notin E$).
+  \item \textbf{At Most One Break:} Call $i \in \{1, 2, 3, 4\}$ a \emph{break} if $s_i \neq r_{i+1}$; otherwise set $t_i := s_i = r_{i+1} = p_i + \omega(e_i + e_{i+1})$. At most one $h \in \{1, 2, 3, 4\}$ is a break (so $h \in \{\mathrm{none}, 1, 2, 3, 4\}$), and whenever $h \neq \mathrm{none}$ we have $\tau_h + 2\tau_{h+1} + \tau_{h+2} \ge \pi/3$ and $\tau_{h+1} > 0$, while $q_h q_{h+1} r_{h+1} s_h$ is a convex quadrilateral. Moreover, $q_{i-1} q_i \in E \iff \tau_i = 0$ ($1 \le i \le 7$), and $t_i t_{i+1} \in E \iff \tau_{i+1} + \tau_{i+2} = 0$ whenever $t_i, t_{i+1}$ are defined.
+  \item \textbf{Base Strip Separations:} $|p_{-1} - v| > 1$ for every $p_j, q_j, t_j$ ($j \ge 1$); $|p_b - p_a| > 1$ ($b - a \ge 2$); $|p_a - q_b| > 1$ ($a \notin \{b, b+1\}$); $|p_a - t_b| > 1$ ($\forall a, b$); $|q_b - q_a| > 1$ ($b - a \ge 2$); $|q_a - t_b| > 1$ ($a \notin \{b, b+1\}$); $|t_b - t_a| > 1$ ($b - a \ge 2$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Complete self-contained proofs of all four parts directly at $k=5$ are given in Appendix~\ref{app:strip} (Lemmas~\ref{lem:A1}--\ref{lem:A12}).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_strip_break.pdf}
+  \caption{The anchored $k=5$ outer-boundary strip $p_{-1}, p_0, \dots, p_8$, equilateral first layer $q_0, \dots, q_7$, second-layer vertices $t_i$, and the unique break pentagon $p_{h+1} q_{h+1} r_{h+1} s_h q_h$ at $h=2$ (Proposition~\ref{prop:23} and Lemma~\ref{lem:32}).}
+  \label{fig:strip}
+\end{figure}
+
+% ============================================================================
+\section{Class~I Analytic Boundary-Limiting Lemmas}\label{sec:class1}
+% ============================================================================
+
+Throughout this section we invoke the \emph{Directed 3-Edge Angle-Sum Lemma} (Lemma~\ref{lem:A2} in Appendix~\ref{app:strip}): for $u = (0,0)$, $v = (1,0)$, and $x \neq y$ with $|x-u| = |y-v| = 1$ and $|x-v|, |y-u|, |x-y| \ge 1$, letting $\alpha_u \in (0,2\pi)$ be the counterclockwise angle from $\overrightarrow{uv}$ to $\overrightarrow{ux}$ and $\alpha_v \in (0,2\pi)$ be the clockwise angle from $\overrightarrow{vu}$ to $\overrightarrow{vy}$ (both measured into the same half-plane $\ImPart > 0$ of $uv$), we have $\alpha_u, \alpha_v \in [\pi/3, 5\pi/3]$ and $\alpha_u + \alpha_v \ge \pi$, with strict inequality $\alpha_u + \alpha_v > \pi$ whenever $|x-y| > 1$.
+
+\begin{lemma}[Unconditional Cap on Every $t_i$]\label{lem:31}
+For every defined $t_i = s_i = r_{i+1}$ ($1 \le i \le 4$), without requiring $t_{i-1}$ or $t_{i+1}$ to exist,
+\[
+  \bigl|N(t_i) \setminus \{q_i, q_{i+1}, r_i, s_{i+1}\}\bigr| \;\le\; 2.
+\]
+\end{lemma}
+\begin{proof}
+In the unit rhombus $q_i p_{i+1} q_{i+1} t_i$, the interior angle $\angle q_i p_{i+1} q_{i+1} = \frac{\pi}{3} + \tau_{i+1}$ gives $\angle q_i t_i q_{i+1} = \frac{\pi}{3} + \tau_{i+1}$ and $\angle p_{i+1} q_i t_i = \angle t_i q_{i+1} p_{i+1} = \frac{2\pi}{3} - \tau_{i+1}$.
+Around $q_i$, applying Lemma~\ref{lem:A2} to $(u,v) = (p_i, q_i)$ with $x = q_{i-1}$ (CCW angle $\alpha_u = \frac{\pi}{3} + \tau_i$ from $\overrightarrow{p_i q_i}$) and $y = r_i$ (CW angle $\alpha_v = \angle_{\mathrm{CW}}(\overrightarrow{q_i p_i}, \overrightarrow{q_i r_i})$ into the same left half-plane of $\overrightarrow{p_i q_i}$) gives $\angle r_i q_i p_i = \alpha_v \ge \pi - (\frac{\pi}{3} + \tau_i) = \frac{2\pi}{3} - \tau_i$. Hence the CCW gap from $t_i$ to $r_i$ around $q_i$ satisfies
+\[
+  \angle r_i q_i t_i \;=\; 2\pi - \angle r_i q_i p_i - \frac{\pi}{3} - \angle p_{i+1} q_i t_i \;\le\; \frac{\pi}{3} + \tau_i + \tau_{i+1}.
+\]
+Symmetrically around $q_{i+1}$ (using $q_{i+2}$, which exists since $i+2 \le 6$), $\angle t_i q_{i+1} s_{i+1} \le \frac{\pi}{3} + \tau_{i+1} + \tau_{i+2}$.
+
+Suppose $t_i$ had three neighbors $x, y, z \notin \{q_i, q_{i+1}, r_i, s_{i+1}\}$, ordered counterclockwise from $q_{i+1}$ to $q_i$ through the outward sector (since $\angle q_i t_i q_{i+1} = \frac{\pi}{3} + \tau_{i+1} < \frac{2\pi}{3}$, no neighbor lies in the inward sector). Let $\lambda := \angle_{\mathrm{CCW}}(\overrightarrow{t_i q_{i+1}}, \overrightarrow{t_i x})$ and $\rho := \angle_{\mathrm{CW}}(\overrightarrow{t_i q_i}, \overrightarrow{t_i z})$. Since the two gaps $x t_i y$ and $y t_i z$ are at least $\pi/3$ each, $\lambda + \rho \le 2\pi - \frac{2\pi}{3} - (\frac{\pi}{3} + \tau_{i+1}) = \pi - \tau_{i+1}$.
+Applying Lemma~\ref{lem:A2} to $(q_i, t_i)$ with neighbors $(r_i, z)$ gives $\rho + \angle r_i q_i t_i \ge \pi$, so $\rho \ge \frac{2\pi}{3} - \tau_i - \tau_{i+1}$; symmetrically on $(t_i, q_{i+1})$ with $(x, s_{i+1})$, $\lambda \ge \frac{2\pi}{3} - \tau_{i+1} - \tau_{i+2}$. Adding gives $\pi - \tau_{i+1} \ge \lambda + \rho \ge \frac{4\pi}{3} - \tau_i - 2\tau_{i+1} - \tau_{i+2}$, i.e., $\tau_i + \tau_{i+1} + \tau_{i+2} \ge \frac{\pi}{3}$, contradicting $\sum_{k=1}^{7} \tau_k < \frac{\pi}{3}$.
+\end{proof}
+
+\begin{lemma}[Break-Pair Degree-Cap Lemma]\label{lem:32}
+Let $h \in \{2, 3\}$ be the unique break (so $t_{h-1}$ and $t_{h+1}$ are defined, $\tau_h, \tau_{h+1}, \tau_{h+2} \ge 0$, $\tau_{h+1} > 0$, and $\tau_h + \tau_{h+1} + \tau_{h+2} < \pi/3$). Then
+\[
+  \bigl|N(s_h) \setminus \{q_h, t_{h-1}, r_{h+1}\}\bigr| \;\le\; 2 \qquad \text{and} \qquad \bigl|N(r_{h+1}) \setminus \{q_{h+1}, t_{h+1}, s_h\}\bigr| \;\le\; 2.
+\]
+\end{lemma}
+\begin{proof}
+By left-right reflection symmetry, it suffices to prove the bound for $s_h$. Normalize coordinates with $q_h = 0$ and $e_h = 1$, so $p_h = -\omega$, $p_{h+1} = 1 - \omega = e^{-i\pi/3}$, $e_{h-1} = e^{i\tau_h}$, $e_{h+1} = e^{-i\tau_{h+1}}$, $e_{h+2} = e^{-i(\tau_{h+1}+\tau_{h+2})}$, and
+\[
+  t_{h-1} = e^{i(2\pi/3 + \tau_h)}, \qquad q_{h+1} = e^{-i\pi/3} + e^{i(\pi/3 - \tau_{h+1})}, \qquad t_{h+1} = q_{h+1} + e^{i(\pi/3 - \tau_{h+1} - \tau_{h+2})}.
+\]
+Write $s_h = e^{i\theta_s}$ and $r_{h+1} = q_{h+1} + e^{i\theta_r}$.
+
+\emph{Step 1 (Angle ranges).} Since $s_h \neq r_{h+1}$, $|s_h - q_{h+1}| > 1$, so the strict form of Lemma~\ref{lem:A2} on $(q_h, p_{h+1})$ with neighbors $(s_h, q_{h+1})$ gives $\angle_{\mathrm{CCW}}(\overrightarrow{q_h p_{h+1}}, \overrightarrow{q_h s_h}) > \frac{2\pi}{3} - \tau_{h+1}$, hence $\theta_s > \frac{\pi}{3} - \tau_{h+1}$. Since $s_h$ lies between $q_{h+1}$ and $t_{h-1}$ in CCW cyclic order around $q_h$ and $|s_h - t_{h-1}| \ge 1$, $\theta_s \le \frac{\pi}{3} + \tau_h$. Symmetrically, $|r_{h+1} - q_h| > 1$ gives $\theta_r < \frac{2\pi}{3}$ and $|r_{h+1} - t_{h+1}| \ge 1$ gives $\theta_r \ge \frac{2\pi}{3} - \tau_{h+1} - \tau_{h+2}$. Thus
+\[
+  \theta_s \in \left(\frac{\pi}{3} - \tau_{h+1},\; \frac{\pi}{3} + \tau_h\right], \qquad \theta_r \in \left[\frac{2\pi}{3} - \tau_{h+1} - \tau_{h+2},\; \frac{2\pi}{3}\right).
+\]
+
+\emph{Step 2 (Squeezing a third extra neighbor).} Suppose $s_h$ has three neighbors $x_1, x_2, x_3 \notin \{q_h, t_{h-1}, r_{h+1}\}$. Note $x_j \notin \{p_h, p_{h+1}, q_{h+1}\}$ because $\deg(p_h) = \deg(p_{h+1}) = 4$ and $q_{h+1}$'s only outward neighbors are $r_{h+1}, t_{h+1}$ (with $|s_h - t_{h+1}| > 1$ by Lemma~\ref{lem:33}(1) below, whose proof uses only Step~1). Order $q_h, x_1, x_2, x_3$ clockwise around $s_h$, and let $\alpha_L := \angle_{\mathrm{CW}}(\overrightarrow{s_h q_h}, \overrightarrow{s_h x_1})$ and $\alpha_R := \angle_{\mathrm{CCW}}(\overrightarrow{s_h q_h}, \overrightarrow{s_h x_3})$. Then $\alpha_L + \alpha_R \le 2\pi - \frac{2\pi}{3} = \frac{4\pi}{3}$. Applying Lemma~\ref{lem:A2} to $(q_h, s_h)$ with $(t_{h-1}, x_1)$ gives $\alpha_L \ge \pi - (\frac{2\pi}{3} + \tau_h - \theta_s) = \frac{\pi}{3} + \theta_s - \tau_h$, hence $\alpha_R \le \pi - \theta_s + \tau_h$. Writing $x_3 = s_h + e^{i\psi}$ with $\psi = (\theta_s - \pi) + \alpha_R$, we have $\psi \in [\psi_{\mathrm{bot}}, \psi_{\mathrm{top}}]$, where $\psi_{\mathrm{bot}} := \theta_s - \frac{2\pi}{3}$ and $\psi_{\mathrm{top}} := \tau_h$. Note $\psi_{\mathrm{bot}} \le \psi_{\mathrm{top}}$ (since $\theta_s \le \frac{\pi}{3} + \tau_h$) and both lie strictly in the open right semicircle $(\theta_s - \pi, \theta_s)$ of $\partial B_1(s_h)$, because $\psi_{\mathrm{bot}} = (\theta_s - \pi) + \frac{\pi}{3}$ and $\psi_{\mathrm{top}} - \theta_s < \tau_h + \tau_{h+1} - \frac{\pi}{3} < 0$.
+
+\emph{Step 3 (Top endpoint $x^* := s_h + e^{i\tau_h}$ satisfies $|x^* - r_{h+1}| < 1$ strictly).}
+Put $c_1 := e^{i\tau_h}$, so $x^* = c_1 + e^{i\theta_s}$, and $f(\theta_s, \theta_r) := |x^*(\theta_s) - r_{h+1}(\theta_r)|$ on the half-open box $\mathcal{B} = (\theta_s^{\min}, \theta_s^{\max}] \times [\theta_r^{\min}, \theta_r^{\max})$, where $\theta_s^{\min} = \frac{\pi}{3} - \tau_{h+1}$, $\theta_s^{\max} = \frac{\pi}{3} + \tau_h$, $\theta_r^{\min} = \frac{2\pi}{3} - \tau_{h+1} - \tau_{h+2}$, $\theta_r^{\max} = \frac{2\pi}{3}$. On $\overline{\mathcal{B}}$, two strict imaginary-part inequalities hold:
+\begin{enumerate}[label=(\roman*)]
+  \item Since $\theta_r \in (\frac{\pi}{3}, \frac{2\pi}{3}]$, $\sin\theta_r \ge \frac{\sqrt{3}}{2}$, so $\ImPart(r_{h+1}) = -\frac{\sqrt{3}}{2} + \sin(\frac{\pi}{3} - \tau_{h+1}) + \sin\theta_r \ge \sin(\frac{\pi}{3} - \tau_{h+1}) > \sin\tau_h = \ImPart(c_1)$ (as $\tau_h < \frac{\pi}{3} - \tau_{h+1}$). Thus $\ImPart(c_1 - r_{h+1}) < 0 < \ImPart(e^{i\theta_s})$.
+  \item By concavity of $\sin$ on $[0,\pi]$, either $\sin\theta_s \ge \sin(\frac{\pi}{3} - \tau_{h+1})$, giving $\ImPart(q_{h+1} - x^*) \le -\frac{\sqrt{3}}{2} - \sin\tau_h \le -\frac{\sqrt{3}}{2}$; or $\sin\theta_s \ge \sin(\frac{\pi}{3} + \tau_h)$, where $\sin(\frac{\pi}{3}+\tau_h) + \sin\tau_h = \sqrt{3}\sin(\frac{\pi}{6}+\tau_h) \ge \frac{\sqrt{3}}{2} \ge \sin(\frac{\pi}{3} - \tau_{h+1})$, again yielding $\ImPart(q_{h+1} - x^*) \le -\frac{\sqrt{3}}{2} < 0 < \ImPart(e^{i\theta_r})$.
+\end{enumerate}
+For any circle center $O$ and point $P \neq O$, the map $\theta \mapsto |O + e^{i\theta} - P|$ has its unique local and global maximum at $\arg(O - P)$, so on any closed arc avoiding $\arg(O - P)$ it is strictly below the larger of its endpoint values at every interior point. Here $\arg(c_1 - r_{h+1})$ and $\arg(q_{h+1} - x^*)$ lie strictly in the lower half-plane while both parameter arcs lie strictly in the upper half-plane. Evaluating $f$ at the four corners $(i,j) \in \{0,1\}^2$ (indexing $\theta_s^{\min}, \theta_s^{\max}$ and $\theta_r^{\max}, \theta_r^{\min}$):
+\begin{itemize}
+  \item \emph{Corner $(0,0)$} (excluded from $\mathcal{B}$): $s_h = r_{h+1} = e^{i(\pi/3 - \tau_{h+1})} \implies f(0,0) = |e^{i\tau_h}| = 1$.
+  \item \emph{Corner $(1,0)$:} Put $\delta_s := \tau_h + \tau_{h+1} \in (0,\frac{\pi}{3})$. Then $e^{-i\tau_h}(x^* - r_{h+1}) = 1 + 2\sin(\frac{\delta_s}{2})e^{i\phi_1}$ with $\phi_1 = \frac{5\pi}{6} - \frac{\delta_s}{2}$. Since $\frac{\pi}{2} + \frac{\delta_s}{2} < \phi_1 < \pi$, $\sin\frac{\delta_s}{2} + \cos\phi_1 < 0$, so $f(1,0) < 1$.
+  \item \emph{Corner $(0,1)$:} Put $\delta_r := \tau_{h+1} + \tau_{h+2} \in (0,\frac{\pi}{3})$. Then $e^{-i\tau_h}(x^* - r_{h+1}) = 1 + 2\sin(\frac{\delta_r}{2})e^{i\phi_2}$ with $\phi_2 = \frac{7\pi}{6} - \tau_h - \frac{\delta_r}{2}$. Since $|\phi_2 - \pi| = |\frac{\pi}{6} - \tau_h - \frac{\delta_r}{2}| < \frac{\pi}{2} - \frac{\delta_r}{2}$, $\cos\phi_2 + \sin\frac{\delta_r}{2} < 0$, so $f(0,1) < 1$.
+  \item \emph{Corner $(1,1)$:} Here $x^* = \sqrt{3}\,e^{i(\pi/6+\tau_h)}$ and $r_{h+1} = q_{h+1} + e^{i(2\pi/3 - \tau_{h+1} - \tau_{h+2})}$. By the same $\ImPart(q_{h+1} - x^*) < 0$ bound in $\tau_{h+2} \in [0, \frac{\pi}{3} - \tau_h - \tau_{h+1}]$, we check its two endpoints:
+  \begin{itemize}
+    \item At $\tau_{h+2} = 0$: with $\sigma := \tau_h + \tau_{h+1} \in (0,\frac{\pi}{3})$, $x^* - r_{h+1} = R\,e^{i(-\pi/6 + (\tau_h - \tau_{h+1})/2)} - e^{-i\pi/3}$ where $R := 2\sqrt{3}\sin(\frac{\pi}{6} - \frac{\sigma}{2}) > 0$. The angle $\alpha := \frac{\pi}{6} + \frac{\tau_h - \tau_{h+1}}{2} \in (0, \frac{\pi}{6} + \frac{\sigma}{2}) \subset (0, \frac{\pi}{3})$ satisfies $\cos\alpha \ge \cos(\frac{\pi}{6} + \frac{\sigma}{2})$, so
+    \[
+      |x^* - r_{h+1}|^2 - 1 \;=\; R(R - 2\cos\alpha) \;\le\; R\Bigl(2\sqrt{3}\sin\bigl(\tfrac{\pi}{6}-\tfrac{\sigma}{2}\bigr) - 2\cos\bigl(\tfrac{\pi}{6}+\tfrac{\sigma}{2}\bigr)\Bigr) \;=\; -2R\sin\frac{\sigma}{2} \;<\; 0.
+    \]
+    \item At $\tau_{h+2} = \frac{\pi}{3} - \tau_h - \tau_{h+1}$: $e^{i(2\pi/3 - \tau_{h+1} - \tau_{h+2})} = e^{i(\pi/3 + \tau_h)}$ cancels, leaving $L\,e^{i(\pi/3 + \tau_h/2)} - e^{i(\pi/3 - \tau_{h+1})}$ with $L := 2\cos(\frac{\pi}{3} - \frac{\tau_h}{2})$ and $\beta := \frac{\tau_h}{2} + \tau_{h+1}$. Since $0 < \beta < \frac{\pi}{3} - \frac{\tau_h}{2} \le \frac{\pi}{3}$, $L < 2\cos\beta$, so $|x^* - r_{h+1}|^2 = 1 + L(L - 2\cos\beta) < 1$.
+  \end{itemize}
+\end{itemize}
+Thus $f(1,0), f(0,1), f(1,1) < 1$ and $f(0,0) = 1$. For any $(\theta_s, \theta_r) \in \mathcal{B}$, $\theta_r < \theta_r^{\max}$ strictly, so $f(\theta_s, \theta_r) \le \max(f(\theta_s^{\min},\theta_r), f(\theta_s^{\max},\theta_r)) < 1$.
+
+\emph{Step 4 (Covering $[\psi_{\mathrm{bot}}, \psi_{\mathrm{top}}]$ by $B_1^\circ(q_{h+1}) \cup B_1^\circ(r_{h+1})$).}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Bottom endpoint:} $x_{\mathrm{bot}} := s_h + e^{i(\theta_s - 2\pi/3)} = e^{i\gamma}$ with $\gamma = \theta_s - \frac{\pi}{3} \in (-\tau_{h+1}, \tau_h]$. Since $\arg(-q_{h+1}) = \pi - \frac{\tau_{h+1}}{2} \in (\frac{5\pi}{6}, \pi)$ lies in the left half-plane while $\gamma \in (-\frac{\pi}{3}, \frac{\pi}{3})$ lies in the right half-plane, $|x_{\mathrm{bot}} - q_{h+1}|$ is bounded by its two endpoints: $2\sin(\tau_{h+1}/2) < 1$ at $\gamma = -\tau_{h+1}$, and $< 1$ at $\gamma = \tau_h$ by the Corner~$(1,1)$ calculation above.
+  \item \emph{Distance bounds $a := |s_h - q_{h+1}| < 2$ and $b := |s_h - r_{h+1}| < \sqrt{3}$:} Since $\arg(-q_{h+1}) > \frac{5\pi}{6} > \theta_s$, $a$ is maximized at an endpoint of $\theta_s$: $1 < 2$ at $\theta_s^{\min}$ and $\le 2\sin\frac{\tau_h+\tau_{h+1}}{2} + 1 < 2$ at $\theta_s^{\max}$. Since $\ImPart(-r_{h+1}) < 0 < \ImPart(e^{i\theta_s})$ and $\ImPart(q_{h+1} - s_h) < 0 < \ImPart(e^{i\theta_r})$, $b$ is bounded by its four corners: $0$ at $(0,0)$, $2\sin(\sigma/2) < 1$ at $(1,0)$, $2\sin(\delta_r/2) < 1$ at $(0,1)$, and at $(1,1)$ both $\tau_{h+2}$-endpoints satisfy $b < \sqrt{3}$: at $\tau_{h+2} = \frac{\pi}{3} - \sigma$, $b = |q_{h+1}| = 2\cos(\frac{\pi}{3} - \frac{\tau_{h+1}}{2}) < \sqrt{3}$; at $\tau_{h+2} = 0$, $s_h - r_{h+1} = L_1 e^{i(\pi/2+\tau_h/2)} - \sqrt{3}\,e^{i(\pi/2-\tau_{h+1})}$ with $L_1 = 2\cos(\frac{\pi}{6} - \frac{\tau_h}{2})$ and $\eta = \frac{\tau_h}{2} + \tau_{h+1} < \frac{\pi}{3} - \frac{\tau_h}{2}$, giving $2\sqrt{3}\cos\eta - L_1 > 2\sin\frac{\tau_h}{2} \ge 0$ and $b^2 = 3 + L_1(L_1 - 2\sqrt{3}\cos\eta) < 3$.
+  \item \emph{Semicircle overlap:} Because $a \in (1,2)$ and $b \in [1,\sqrt{3})$, $(a^2 - 2)(b^2 - 2) < 2$, so $2(a^2 + b^2 - 1) > a^2 b^2$. In $\triangle(s_h, q_{h+1}, r_{h+1})$, $\gamma_0 := \angle(q_{h+1}, s_h, r_{h+1})$ satisfies
+  \[
+    \cos\gamma_0 \;=\; \frac{a^2 + b^2 - 1}{2ab} \;>\; \frac{ab}{4} \;\ge\; \frac{ab}{4} - \sqrt{\left(1-\frac{a^2}{4}\right)\left(1-\frac{b^2}{4}\right)} \;=\; \cos(h_q + h_r),
+  \]
+  where $h_q := \arccos(a/2) \in (0,\frac{\pi}{3})$ and $h_r := \arccos(b/2) \in (\frac{\pi}{6}, \frac{\pi}{3}]$. Hence $\gamma_0 < h_q + h_r$. By Lemma~\ref{lem:A10}, $q_h q_{h+1} r_{h+1} s_h$ is convex, so the rays $s_h \to q_{h+1}$ and $s_h \to r_{h+1}$ have lifted angles $\phi_q, \phi_r$ in the same open right semicircle $(\theta_s - \pi, \theta_s)$ with $\theta_s - \pi < \phi_q < \phi_r < \theta_s$ and $\phi_r - \phi_q = \gamma_0 < h_q + h_r$. Since $\psi_{\mathrm{bot}}, \psi_{\mathrm{top}} \in (\theta_s - \pi, \theta_s)$ with $\psi_{\mathrm{bot}} \in I_q := (\phi_q - h_q, \phi_q + h_q)$ and $\psi_{\mathrm{top}} \in I_r := (\phi_r - h_r, \phi_r + h_r)$, we have $[\psi_{\mathrm{bot}}, \psi_{\mathrm{top}}] \subset I_q \cup I_r$, contradicting $|x_3 - q_{h+1}|, |x_3 - r_{h+1}| \ge 1$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Strict Break and Flat-vs-Nonflat Separations]\label{lem:33}
+The following non-adjacencies hold strictly in $G$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{(Break separations \texttt{B-sep} and \texttt{Re-sep}):} For $h \in \{2,3\}$, $s_h$ is strictly separated ($d > 1$) from every strip vertex $p_{-1}, \dots, p_8$, $q_j$ ($j \neq h$), $t_k$ ($k \neq h-1$); in a flat patch $[L,R]$ with $L = h+1$ (normalized with $p_L = 0, e_L = 1$), every lattice vertex $(r,s)$ with $x = r + s/2 \ge 1$ has $|v - s_h| > 1$; and for $L > h+1$, every lattice vertex with $x \ge 2.001 - (L-h)/2$ has $|v - s_h| > 1$. Symmetrically for $r_{h+1}$.
+  \item \emph{(Flat-vs-nonflat separations):} On any flat substrip $[L,R]$ ($\tau_{L+1} = \dots = \tau_R = 0$) normalized with $p_L = 0, e_L = \dots = e_R = 1$, every flat-lattice vertex $v = (r,s) = r + s\omega$ with $x = r + s/2$ satisfies $|v - u| > 1$ whenever $u \in \{p_a, q_a, t_a\}$ satisfies the projection or reverse-triangle-inequality bounds listed in the proof below.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) For $i \in \{0,\dots,7\}$, $|s_h - p_i| > 1$ since $\deg(p_i) \le 4$ accounts for all neighbors; for $j \in \{1,\dots,5\} \setminus \{h\}$, $s_h$ is distinct from $q_j$'s two outward neighbors (at $j = h+1$, $s_h \neq r_{h+1}$ by definition of break). For $p_{-1}, q_0$ ($h \ge 2$) in frame $p_0 = 0, e_0 = 1$: Lemma~\ref{lem:A7} gives $\RePart(p_{-1}) < \frac12 = \RePart(q_0)$, whereas $\RePart(q_h) > 1 + \frac{h-1}{2} + \frac12 \ge 2$ and $s_h - q_h$ has angle in $(0,\frac{\pi}{3}]$, so $\RePart(s_h) > \frac52 > \frac12 + 1$.
+
+For the critical bound $s_h \not\sim t_{h+1}$ and \texttt{Re-sep}: normalize $p_{h+1} = 0, e_{h+1} = 1$, so $e_h = e^{i\tau_{h+1}}$ and $e_{h+2} = e^{-i\tau_{h+2}}$. Then $q_h = \omega^2 e_h = e^{i(2\pi/3 + \tau_{h+1})}$ satisfies $\RePart(q_h) < -\frac12$ (since $\tau_{h+1} > 0$), while by Lemma~\ref{lem:32} Step~1, $s_h - q_h = e^{i(\theta_s + \tau_{h+1})}$ has angle $\phi_s \in (\frac{\pi}{3}, \frac{\pi}{3} + \tau_h + \tau_{h+1}] \subset (\frac{\pi}{3}, \frac{2\pi}{3})$, so $\RePart(s_h - q_h) < \frac12$. Summing gives
+\[
+  \RePart_{e_{h+1}}(s_h - p_{h+1}) \;<\; 0, \qquad \ImPart_{e_{h+1}}(s_h - p_{h+1}) \;=\; \sin\bigl(\tfrac{2\pi}{3} + \tau_{h+1}\bigr) + \sin\phi_s \;>\; 0.
+\]
+Meanwhile $t_{h+1} = \omega + e^{i(\pi/3 - \tau_{h+2})}$ satisfies $\RePart(t_{h+1}) \ge 1$ (and similarly $\RePart(q_j) > \frac32$, $\RePart(p_8) > 2$, $\RePart(t_k) > 1$ for $k \ge h+2$, and every flat-lattice vertex at $L = h+1$ with $x \ge 1$), yielding $|v - s_h| > 1$ strictly. For $L > h+1$, rotating by $e^{i\Delta}$ with $\Delta := \sum_{j=h+2}^{L} \tau_j \in [0,\frac{\pi}{3})$ gives $\RePart_{e_L}(s_h - p_{h+1}) = \cos\Delta\,\RePart_{e_{h+1}}(s_h - p_{h+1}) - \sin\Delta\,\ImPart_{e_{h+1}}(s_h - p_{h+1}) < 0$, and $\RePart_{e_L}(p_L - p_{h+1}) > \frac{L - h - 1}{2}$, so $\RePart_{e_L}(s_h - p_L) < -\frac{L-h-1}{2}$; thus $x \ge 2.001 - \frac{L-h}{2} > 1 - \frac{L-h-1}{2}$ forces $|v - s_h| > 1$. Finally, for $k \le h - 2$, in frame $p_h = 0, e_h = 1$, every $e_j$ ($j < h$) satisfies $\RePart(\omega^2 e_j) \le -\frac12$ and $\RePart(e_j) > \frac12$, so $\RePart(t_{h-2}) = \RePart(\omega^2(e_{h-2} + e_{h-1})) \le -1$ (and $\RePart(t_k) < -1$ for $k < h-2$), while $\RePart(s_h) = \frac12 + \cos\theta_s > 0$, giving $\RePart(s_h - t_k) > 1$. The bounds for $r_{h+1}$ follow by left-right reflection.
+
+(2) In frame $p_L = 0, e_L = \dots = e_R = 1$, every $e_j$ ($j < L$) has angle in $[0,\frac{\pi}{3})$ ($\RePart(e_j) > \frac12$, $\RePart(\omega^2 e_j) \le -\frac12$, $\RePart(\omega e_j) \le \frac12$) and every $e_j$ ($j > R$) has angle in $(-\frac{\pi}{3}, 0]$ ($\RePart(e_j) > \frac12$, $\RePart(\omega e_j) \ge \frac12$). Hence:
+\begin{itemize}
+  \item $\RePart(p_a) < -\frac{L-a}{2}$ ($a < L$) and $\RePart(p_a) > (R+1-L) + \frac{a-R-1}{2}$ ($a > R+1$);
+  \item $\RePart(p_{-1}) < \frac12$ ($L=0$, Lemma~\ref{lem:A7}) and $\RePart(p_{-1}) \le \RePart(p_0) + 1 < 1 - \frac{L}{2}$ ($L \ge 1$);
+  \item $\RePart(q_a) \le -\frac{L-a}{2}$ ($a < L$) and $\RePart(q_a) \ge (R+1-L) + \frac{a-R}{2}$ ($a > R$), plus the reverse triangle inequality $|v - (0,0)|^2 \ge 5 \implies |v - q_{L-1}| > 1$ and $|v - (R+1-L,0)|^2 \ge 5 \implies |v - q_{R+1}| > 1$;
+  \item $\RePart(t_a) \le -\frac{L-a-1}{2}$ ($a < L$) and $\RePart(t_a) \ge (R-L) + \frac{a-R}{2} + 1$ ($a \ge R$), plus $|v - (0,1)|^2 \ge 5 \implies |v - t_{L-1}| > 1$ and $|v - (R-L,1)|^2 \ge 5 \implies |v - t_R| > 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Lemma~D1 --- Exact Closed-Form Proof for Rigid $h=3$]\label{lem:34}
+Suppose $h=3$, $s_3 r_4, s_3 t_2, r_4 t_4 \in E$, $\tau_3 = 0$, and the left flat lattice vertex $L^* := L_{3-L, 3} = s_3 + \omega e_3$ exists (for a flat patch $[L,3]$ with $L \le 2$). Put $\Phi := \tau_4 + \tau_5 < \pi/3$. Then uniformly over all $\tau_5 \in [0, \pi/3)$:
+\begin{enumerate}[label=(\arabic*)]
+  \item $|r_4 - L^*| > 1$ strictly;
+  \item $|N(r_4) \setminus \{q_4, t_4, s_3\}| \le 1$;
+  \item \emph{(Remark)} if $L_{2-L,4} = L^* + \omega^2 e_3$ and $L_{2-L,3} = L^* - e_3$ also exist, then $|N(L^*) \setminus \{s_3, L_{2-L,3}, L_{2-L,4}\}| \le 2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Normalize $p_4 = 0$ and $e_2 = e_3 = 1$. Since $s_3 \sim q_3 = -1 + \omega$ and $s_3 \sim t_2 = -2 + 2\omega$ with $s_3 \neq q_2$, we have $s_3 = i\sqrt{3}$ and $L^* = i\sqrt{3} + e^{i\pi/3}$. On the right, $e_4 = e^{-i\tau_4}$, $e_5 = e^{-i\Phi}$, $q_4 = \omega e^{-i\tau_4}$, and $t_4 = q_4 + \omega e^{-i\Phi}$. Since $r_4 \sim q_4, t_4$ lies on the $+60^\circ$ outward side of $q_4 \to t_4$ (the inward apex $q_4 + e_5$ has $|(q_4 + e_5) - q_5| = 2\sin(\tau_5/2) < 1$),
+\[
+  r_4 \;=\; q_4 + \omega(t_4 - q_4) \;=\; \omega e^{-i\tau_4} + \omega^2 e^{-i\Phi} \;=\; e^{i\alpha} + e^{i\beta} \;=\; 2\cos D \cdot e^{iM},
+\]
+where $\alpha := \frac{\pi}{3} - \tau_4 \in (0,\frac{\pi}{3})$, $\beta := \frac{2\pi}{3} - \Phi \in (\frac{\pi}{3}, \frac{2\pi}{3})$, $M := \frac{\alpha+\beta}{2}$, and $D := \frac{\beta-\alpha}{2} = \frac{\pi/3 - \tau_5}{2} \in (0, \frac{\pi}{6}]$. See Figure~\ref{fig:D1}.
+
+\emph{Part (1).} Enforcing $|r_4 - s_3|^2 = 1$ gives $4\cos^2 D - 4\sqrt{3}\cos D \sin M + 3 = 1$, hence
+\[
+  \ImPart(r_4) \;=\; 2\cos D \sin M \;=\; \frac{2\cos^2 D + 1}{\sqrt{3}} \;=\; \sqrt{3} - \frac{2\sin^2 D}{\sqrt{3}} \;<\; \sqrt{3}.
+\]
+Also $\RePart(r_4) = \cos\alpha + \cos\beta > \frac12 - \frac12 = 0 = \RePart(s_3)$. Thus $r_4 - s_3 = e^{i\psi}$ with $\cos\psi > 0$ and $\sin\psi = -\frac{2\sin^2 D}{\sqrt{3}} \in [-\frac{1}{2\sqrt{3}}, 0)$, i.e., $\psi \in [-16.7787^\circ, 0^\circ)$. Hence
+\[
+  |r_4 - L^*| \;=\; |e^{i\psi} - e^{i\pi/3}| \;=\; 2\sin\Bigl(\frac{\pi}{6} - \frac{\psi}{2}\Bigr) \;>\; 2\sin\frac{\pi}{6} \;=\; 1.
+\]
+
+\emph{Part (2).} Around $r_4$, the neighbors $s_3, q_4, t_4$ lie at polar angles $\pi + \psi$, $\frac{5\pi}{3} - \Phi$, and $-\Phi$. Since $\tau_3 = 0$, Lemma~\ref{lem:A11} gives $2\tau_4 + \tau_5 \ge \frac{\pi}{3}$, so $\Phi = \tau_4 + \tau_5 \ge \frac{\pi}{6} = 30^\circ$. Since $|\psi| \le 16.78^\circ$, $\Phi + \psi > 0$, so the inward gap $(\frac{5\pi}{3} - \Phi) - (\pi + \psi) = \frac{2\pi}{3} - (\Phi + \psi) < \frac{2\pi}{3}$ holds $0$ additional neighbors. Suppose two extra neighbors $u_1, u_2$ of $r_4$ lay in the outward arc $(-\Phi, \pi + \psi)$ at angles $\theta_1 < \theta_2$. Then $\theta_2 \ge -\Phi + \frac{2\pi}{3}$ and $\theta_2 \le \frac{2\pi}{3} + \psi$. Writing $\theta_2 = \frac{\pi}{3} + \delta$, since $\Phi < \frac{\pi}{3}$ we have $0 < \delta \le \frac{\pi}{3} + \psi$. Then $u_2 - L^* = e^{i\psi} + e^{i(\pi/3+\delta)} - e^{i\pi/3}$ satisfies
+\[
+  |u_2 - L^*|^2 \;=\; 1 + 4\sin\frac{\delta}{2}\left[\sin\frac{\delta}{2} - \sin\Bigl(\frac{\pi}{3} + \frac{\delta}{2} - \psi\Bigr)\right] \;<\; 1,
+\]
+because $0 < \frac{\delta}{2} < \frac{\pi}{3} + \frac{\delta}{2} - \psi$ and their sum is $\frac{\pi}{3} + \delta - \psi \le \frac{2\pi}{3} < \pi$ ($\psi$ cancels). Since $r_4 \not\sim L^*$ by Part~(1), $u_2 \neq L^*$, a contradiction.
+
+\emph{Part (3).} Around $L^*$, $L_{2-L,4}, L_{2-L,3}, s_3$ occupy $120^\circ, 180^\circ, 240^\circ$, leaving $[300^\circ, 420^\circ]$ of exact width $120^\circ$. Three additional neighbors must occupy $300^\circ, 0^\circ, 60^\circ$ uniquely, placing $w_1 = L^* + e^{-i\pi/3} = s_3 + 1$ at distance $|w_1 - r_4| = 2\sin(|\psi|/2) < 0.292 < 1$ from $r_4$, a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/fig2_lemma_D1.pdf}
+  \caption{Closed-form rigid $h=3$ grain-boundary geometry of Lemma~\ref{lem:34} (illustrated at $\tau_5 = 20^\circ$): $r_4 = s_3 + e^{i\psi}$ satisfies $|r_4 - L^*| > 1$ strictly, $|N(r_4) \setminus \{q_4, t_4, s_3\}| \le 1$, and $w_1 = s_3 + 1$ collides with $r_4$.}
+  \label{fig:D1}
+\end{figure}
+
+% ============================================================================
+\section{Class~II Compact Interior Caps via Interval Enclosures}\label{sec:class2}
+% ============================================================================
+
+In the remaining rigid $h=2$ configuration ($s_2 t_1, s_2 r_3, r_3 t_3 \in E$ and $\tau_2 = \tau_4 = 0$), normalizing $p_3 = 0, e_3 = 1$ gives $r_3 = i\sqrt{3}$ and $s_2 = i\sqrt{3}\,e^{i\tau_3}$. Enforcing $|s_2 - r_3| = 1$ pins $\tau_3$ uniquely to the algebraic angle
+\[
+  \sin\frac{\tau_3}{2} = \frac{1}{2\sqrt{3}}, \qquad \cos\tau_3 = \frac{5}{6}, \qquad \sin\tau_3 = \frac{\sqrt{11}}{6} \qquad (\tau_3 \approx 33.557310^\circ),
+\]
+so every rigid vertex $p_1,\dots,p_6, q_1,\dots,q_5, t_1, s_2, r_3, t_3, L_{r,s}$ (and $t_4, s_5$ when $\tau_5 = 0$) has exact coordinates in $\Q(\sqrt{3},\sqrt{11})$, and the remaining turns satisfy $\tau_1 + \tau_5 + \tau_6 + \tau_7 < \frac{\pi}{3} - \tau_3 \approx 26.442690^\circ$ (Figure~\ref{fig:D2}).
+
+All Class~II caps below have strict distance margins $\ge 0.039$ away from~$1$ on compact domains and are certified rigorously by two completely independent interval-arithmetic engines:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{50-digit outward-rounded \texttt{mpmath.iv} certifier} (\texttt{certify\_5\_19\_intervals.py}, 0.56\,s, 70,579 explicitly asserted decided comparisons, 0 ambiguous), which subtracts guaranteed inner open forbidden arcs from $S^1$ to bound the maximum $\ge \pi/3$-separated neighbor packing; and
+  \item \textbf{Pure-kernel Lean~4 integer-scaled interval certifier} (\texttt{Erdos1066/Lower5\_19\_Intervals.lean}), which verifies every single certificate (Certs~1--10 and~12) directly on $\R^2$ using Mathlib's \texttt{Real.cos\_bound}/\texttt{Real.sin\_bound} and pure-kernel \texttt{decide} (zero \texttt{arccos}/\texttt{atan2}, zero \texttt{native\_decide}).
+\end{enumerate}
+
+\begin{lemma}[Lemma~C --- Pair Overlap for $(t_3, t_4)$ when $\tau_5 > 0$]\label{lem:41}
+In rigid $h=2$ with $\tau_2 = \tau_4 = 0$ and $\tau_5 > 0$ ($\tau_5 + \tau_6 < \frac{\pi}{3} - \tau_3$),
+\[
+  \bigl|(N(t_3) \cup N(t_4)) \setminus \{q_3, q_4, q_5, r_3, s_5\}\bigr| \;\le\; 3.
+\]
+\end{lemma}
+\begin{proof}
+Certified by \textbf{Cert~10} (321 outward-rounded 3D boxes over $(\tau_5, \tau_6, f_{s_5}) \in [0,\frac{\pi}{3}-\tau_3]^2 \times [0,1]$ in \texttt{mpmath.iv}, and independently re-certified in 14 adaptive 2D boxes over $(\tau_5, \theta_{s_5}) \in [0,\frac{\pi}{3}-\tau_3] \times [\tau_3, \frac{\pi}{3}]$ directly in Lean~4's kernel): if $t_3$ and $t_4$ share an external neighbor the union has size $\le 3$ automatically; otherwise $4$ distinct external neighbors require $2$ in $A_{\mathrm{outer}}(t_3) = [\ell_3, u_3]$ (width $< 2\pi/3$) and $2$ in $A_{\mathrm{outer}}(t_4) = [\ell_4, u_4]$ (width $< 2\pi/3$), forcing the Eastmost neighbor of $t_3$ in $[\ell_3, u_3 - \pi/3]$ and the Westmost neighbor of $t_4$ in $[\ell_4 + \pi/3, u_4]$ to satisfy $|p_1 - p_2|^2 < 1$ on every box.
+\end{proof}
+
+\begin{lemma}[Lemma~D2 --- Rigid $h=2$ Grain-Boundary Caps when $\tau_2 = \tau_4 = \tau_5 = 0$]\label{lem:42}
+In the zero-parameter rigid $h=2$ configuration ($\tau_2 = \tau_4 = \tau_5 = 0$, $\cos\tau_3 = 5/6$, $\sin\tau_3 = \sqrt{11}/6$), let $w^* := s_2 + \omega(r_3 - s_2) = r_3 + e^{i(2\pi/3 + \tau_3/2)}$ be the unique outward equilateral apex above $s_2 r_3$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{(Exact Analytic Cap on $L_{-1,3}$ whenever $w^*$ exists):} Whenever $w^*$, $L_{-1,3} = (-1,3)$, and $L_{0,3} = (0,3)$ exist, $L_{-1,3}$ has occupied lattice neighbors $r_3, t_3, L_{0,3}$ at exact polar angles $240^\circ, 300^\circ, 0^\circ$, leaving $[60^\circ, 180^\circ]$ of exact width $120^\circ$. Any three additional neighbors must occupy $60^\circ, 120^\circ, 180^\circ$ uniquely, placing the $180^\circ$ neighbor at $L_{-2,3} = r_3 + e^{i 2\pi/3}$. Since $w^* = r_3 + e^{i(2\pi/3 + \tau_3/2)}$, $L_{-2,3} \neq w^*$ and
+  \[
+    |L_{-2,3} - w^*| \;=\; 2\sin\frac{\tau_3}{4} \;=\; \sqrt{2 - \sqrt{11/3}} \;\approx\; 0.2918 \;<\; 1,
+  \]
+  a contradiction (also formalized end-to-end on $\R^2$ in \texttt{Lower5\_19\_CirclePack.lean}). Hence $\deg(L_{-1,3}) \le 5$, i.e., $|N(L_{-1,3}) \setminus \occ(L_{-1,3})| \le \max(0, 5 - |\occ(L_{-1,3})|)$.
+  \item \emph{(Case $z_6 = 0$, flat patch $[3,5]$ with $L_{-1,3}, L_{0,3}, L_{-1,4}$ forced):} Any remaining external neighbor $y$ of $r_3$ lies at angle $\alpha_y \in [120^\circ, 136.7787^\circ]$ around $r_3$. Since $|s_2 - L_{-1,3}| = 1.8594$, $y$ cannot touch both $s_2$ and $L_{-1,3}$, yielding three exhaustive sub-branches:
+  \begin{itemize}
+    \item \textbf{Branch Y1 ($y s_2 \notin E$):} $|N(s_2) \setminus \{q_2, t_1, r_3\}| \le 1$ (\textbf{Cert~1}) and $|N(L_{-1,3}) \setminus \{r_3, t_3, L_{0,3}, L_{-1,4}, y\}| \le 1$ (\textbf{Cert~2}).
+    \item \textbf{Branch Y2 ($y s_2 \in E \implies y = w^*$, $y L_{-1,3} \notin E$):} Any remaining external neighbor $x_1$ of $s_2$ lies in $[136.7787^\circ, 153.5573^\circ]$ around $s_2$ (independent of $\tau_1$). Splitting exhaustively on $x_1 w^* \in E$:
+    \begin{itemize}
+      \item \textbf{Branch Y2a ($x_1 w^* \notin E$):} $|N(w^*) \setminus \{s_2, r_3\}| \le 2$ before $L_{-2,4}$ (\textbf{Cert~3}), and $\le 1$ once $L_{-2,4}$ is forced (\textbf{Cert~4}).
+      \item \textbf{Branch Y2b ($x_1 w^* \in E$):} $x_1 = s_2 + \omega(w^* - s_2)$ is pinned at $136.7787^\circ$ with $|x_1 - t_1| = 1.242 > 1$; then $|N(w^*) \setminus \{s_2, r_3, x_1\}| \le 2$ before $L_{-2,4}$ and $\le 1$ after (\textbf{Cert~6}), $|N(x_1) \setminus \{s_2, w^*\}| \le 3$ (\textbf{Cert~5}), and over all valid $(\tau_1, \theta_{r_1})$ with $\tau_1 \le \frac{\pi}{3} - \tau_3$, $|N(t_1) \setminus \{q_1, q_2, r_1, s_2\}| \le 1$ (\textbf{Cert~7}).
+    \end{itemize}
+  \end{itemize}
+  \item \emph{(Case $z_6 = 1$, flat patch $[3,6]$ or $[3,7]$ with $L_{0,3}, L_{1,3}, L_{2,2}$ forced):} When both $s_2$ and $r_3$ are forced to have $2$ external neighbors, \textbf{Cert~8} proves that $4$ distinct external neighbors are impossible and the inward apex $w_{\mathrm{other}}$ lies at distance $< 0.737 < 1$ from $q_2$; hence $w^*$ is forced as their unique common external neighbor, and the remaining neighbor $y_1$ of $r_3$ lies in $[60^\circ, 76.7787^\circ]$ around $r_3$. Splitting on $y_1 t_3 \in E$:
+  \begin{itemize}
+    \item \textbf{Branch Z\_notouch ($y_1 t_3 \notin E$, $\alpha_{y_1} \in (60^\circ, 76.7787^\circ]$):} $|N(t_3) \setminus \{q_3, q_4, r_3, t_4, L_{0,3}\}| = 0$ (\textbf{Cert~9}) and $|y_1 - L_{0,3}|^2 = 4 - 2\sqrt{3}\cos(\alpha_{y_1} - 30^\circ) > 1$. (Here $y_1$ and $w^*$ are not marked non-adjacent, and $w^*$ keeps its conservative $\Delta \le 6$ base cap $\ext = 4$.)
+    \item \textbf{Branch Z\_touch ($y_1 t_3 \in E \implies y_1 = L_{-1,3}$):} Part~(1) caps $\deg(L_{-1,3}) \le 5$ (immediately closing $z_7 = 0$ at Round~1), while $z_7 = 1$ splits exhaustively into \textbf{Zt\_a} ($x_1 w^* \notin E$) and \textbf{Zt\_b} ($x_1 w^* \in E$) using Certs~3--7.
+  \end{itemize}
+  \item \emph{(D2 Non-Adjacency Separations):} Every non-adjacency asserted in the certificate verifier for $\{w^*, x_1, y, y_1\}$ against all strip vertices $\{p_{-1},\dots,p_8, q_0,\dots,q_7, r_1, t_1, t_3, t_4, s_5\}$ and all $16$ reachable right-grain lattice points is certified strictly $> 1$ ($\min d \ge 1.2420$) by \textbf{Cert~12}, together with the exact analytic separation of $y_1$ from $t_3, L_{0,3}$ for $\alpha_{y_1} > 60^\circ$.
+\end{enumerate}
+\end{lemma}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/fig3_lemma_D2.pdf}
+  \caption{The zero-parameter rigid $h=2$ grain boundary in $\Q(\sqrt{3},\sqrt{11})$ ($\cos\tau_3 = 5/6$, $\sin\tau_3 = \sqrt{11}/6$, Lemma~\ref{lem:42}): shared apex $w^*$, pinned neighbor $x_1$, collision $|L_{-2,3} - w^*| = 0.2918 < 1$ enforcing $\deg(L_{-1,3}) \le 5$, and right-grain lattice sites.}
+  \label{fig:D2}
+\end{figure}
+
+% ============================================================================
+\section{Iterated Lattice Forcing and the 912-Leaf Case Tree}\label{sec:cert}
+% ============================================================================
+
+Let $z = (z_1, \dots, z_7) \in \{0,1\}^7$ encode flatness ($z_i = 1 \iff \tau_i = 0$). By Proposition~\ref{prop:23}(3), there are exactly $128 + 4 \times 64 = 384$ valid $(h,z)$ states ($z_{h+1} = 0$ whenever $h \in \{1,2,3,4\}$). Partitioning $h \in \{2,3\}$ exhaustively over $(s_h r_{h+1}, e_L, e_R)$ (leaving $s_h r_{h+1} = 0$ unsplit and splitting $s_h r_{h+1} = 1$ over $(e_L, e_R) \in \{0,1\}^2$, where $e_L \iff s_h t_{h-1} \in E$ and $e_R \iff r_{h+1} t_{h+1} \in E$), and splitting the $8$ rigid $h=2$ patterns $z \in \{*1011{**}\}$ into their $3$ exhaustive Lemma~\ref{lem:42} sub-branches (\texttt{Y1/Y2a/Y2b} for $z_6 = 0$; \texttt{Z\_notouch/Zt\_a/Zt\_b} for $z_6 = 1$), yields an exact exhaustive partition into $912$ leaves:
+\[
+  128\;(h=\mathrm{none}) + 64\;(h=1) + 64\;(h=4) + 5 \cdot 64\;(h=3) + (4 \cdot 64 + 56 + 8 \cdot 3)\;(h=2) \;=\; \mathbf{912}.
+\]
+
+\subsection*{Tight-6 Lattice Equality-Forcing Rule}
+On a flat substrip $[L,R]$, suppose a lattice vertex $v$ at Eisenstein coordinate $(r,s)$ ($s \ge 2$) has $\occ$ occupied lattice directions, $\mathrm{sf}$ symbolic flank neighbors ($r_i$ or $s_{i+1}$) \emph{none of which is adjacent to any other vertex in $wS$}, and residual external cap $\ext(v)$ satisfying $\occ + \mathrm{sf} + \ext(v) = 6$. If an independent set $wS \ni v$ satisfies Lemma~\ref{lem:21}(2), i.e., $5(\Npess(wS) - 1) \le 14|wS|$, then zero-slack equality forces $\deg(v) = 6$, so all $6 - \occ$ missing unit Eisenstein directions around $v$ are occupied in $G$ (proved from first principles on $\R^2$ in \texttt{Lower5\_19\_Soundness.lean} via regular-hexagon pinning). Any forced site at $(-1,2)$ ($L \ge 1$), $(0,2)$ ($L=0$), $(R-L,2)$ ($R \le 5$), or $(5-L,2)$ ($L \le 5 \le R$) coincides with the corresponding unique outward flank $r_L, r_1, s_R, s_5$ by cyclic order around $q_i$; any missing site targeting $(-1,1)$ (adjacent to $q_{L-1}$) or $(R-L+1,1)$ (adjacent to $q_{R+1}$) cannot hold a distinct vertex because $q_{L-1}$ (resp.\ $q_{R+1}$) lies at distance $2\sin(\tau_L/2) < 1$ (resp.\ $2\sin(\tau_{R+1}/2) < 1$) from that site, so we conservatively add the edge to $q_{L-1}$ (resp.\ $q_{R+1}$) and decrease $\ext(v)$ by~$1$.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Complete summary of the exhaustive 912-leaf certificate \texttt{cert\_5\_19.json} (SHA-256: \texttt{c86579204c23d2fb1453a9420be16fb5c4e679745c2fa65dd3b54955252c9545}). Every leaf closes with an independent set $S$ satisfying $|S|/(|S|+N) \ge 5/19$.}
+  \label{tab:leaves}
+  \begin{tabular}{@{}lrrrl@{}}
+    \toprule
+    Break \& Subcase Bucket & Leaves & Rd-0 & Forced & Forced $z$-Patterns \& Ratio Range \\
+    \midrule
+    $h = \mathrm{none}$ & 128 & 120 & 8 & $*1111{**}$ (1 rd); $8/30 = 4/15$ \\
+    $h = 1$ & 64 & 56 & 8 & $*0111{**}$ (2--3 rds); $9/34, 11/41$ \\
+    $h = 4$ & 64 & 64 & 0 & All closed at Round~0 \\
+    $h = 3$ ($sr=0$ or $(e_L,e_R)\neq(1,1)$) & 256 & 256 & 0 & All closed at Round~0 (Lemma~\ref{lem:32}) \\
+    $h = 3$ rigid ($sr=1, e_L=e_R=1$) & 64 & 52 & 12 & $*1101{**}, *11001*$ (2 rds, Lemma~\ref{lem:34}); $5/19$ \\
+    $h = 2$ ($sr=0$ or $(e_L,e_R)\neq(1,1)$) & 256 & 256 & 0 & All closed at Round~0 (Lemma~\ref{lem:32}) \\
+    $h = 2$ rigid non-D2 (incl.\ Lemma~\ref{lem:41}) & 56 & 56 & 0 & All closed at Round~0 ($*1010{**}$ via Lem.~\ref{lem:41}) \\
+    $h = 2$ rigid D2 \texttt{Y1} ($z_6 = 0$) & 4 & 0 & 4 & $*10110*$ (2 rds); $4/15$ \\
+    $h = 2$ rigid D2 \texttt{Y2a} ($z_6 = 0$) & 4 & 0 & 4 & $*10110*$ (4 rds); $6/22 = 3/11$ \\
+    $h = 2$ rigid D2 \texttt{Y2b} ($z_6 = 0$) & 4 & 0 & 4 & $*10110*$ (3 rds); $9/34$ \\
+    $h = 2$ rigid D2 \texttt{Z\_notouch} ($z_6 = 1$) & 4 & 0 & 4 & $*10111*$ (2 rds); $8/30 = 4/15$ \\
+    $h = 2$ rigid D2 \texttt{Zt\_a} ($z_6 = 1$) & 4 & 0 & 4 & $*101110$ (1 rd), $*101111$ (2 rds); $5/19, 10/38$ \\
+    $h = 2$ rigid D2 \texttt{Zt\_b} ($z_6 = 1$) & 4 & 0 & 4 & $*101110$ (1 rd), $*101111$ (2 rds); $5/19, 9/34$ \\
+    \midrule
+    \textbf{Total} & \textbf{912} & \textbf{860} & \textbf{52} & \textbf{256 forcing steps, max 4 rds, max $|S|=11$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proof}[Completion of the Proof of Theorem~\ref{thm:main}]
+Table~\ref{tab:leaves} summarizes the exhaustive verification of all $912$ leaves in \texttt{cert\_5\_19.json}, replayed independently by both the standalone standard-library verifier \texttt{verify\_cert\_5\_19\_standalone.py} and pure-kernel \texttt{decide} in \texttt{Erdos1066/Lower5\_19\_Cert.lean}. Every leaf reaches an independent set $S$ with $5|N(S)| \le 14|S|$, contradicting Lemma~\ref{lem:21}(1). Therefore no minimal counterexample exists.
+\end{proof}
+
+% ============================================================================
+\section{Lean~4 Formalization, Exact $5/16$ Companion, and the $5/19$ Barrier}\label{sec:formal}
+% ============================================================================
+
+\subsection{Pure-Kernel Lean~4 Formalization Suite}\label{sec:lean}
+Alongside the self-contained proof of Theorem~\ref{thm:main}, we developed a \texttt{sorry}-free Lean~4 (\texttt{v4.33.1} + Mathlib) suite under \texttt{Erdos1066/} matching DeepMind's benchmark definitions~\cite{formalconjectures} (\texttt{Plane}, \texttt{UnitDistancePlaneGraph}, \texttt{g}, \texttt{g\_le}). Every public theorem in the suite compiles with zero warnings, zero \texttt{native\_decide}, and depends solely on Lean's standard kernel axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}):
+\begin{itemize}
+  \item \textbf{End-to-end bounds on \texttt{g}:} \texttt{Pollack.lean} ($\lceil n/4 \rceil \le g(n)$ via zero-topology \texttt{Real.arcsin} minimum-degree $\le 3$ proof), \texttt{G11.lean} ($g(11) \le 4$ and non-3-colorability of Pfender's $G_{11}$~\cite{pfender2012} in $\Z[\sqrt{3},\sqrt{11}]/12$), \texttt{Upper6\_19.lean} ($g(n) \le 6\lfloor n/19\rfloor + (n \bmod 19)$ in $\Z[\sqrt{2},\sqrt{3}]/6$), \texttt{PachToth.lean} ($g(n) \le 5\lfloor n/16\rfloor + 1 + (n \bmod 16)$, matching~\cite{formalconjectures}), and \texttt{RhombusImpossibility.lean} (pure inner-product proofs that no closed 4-chromatic rhombus-ring penny graphs $R_7, R_{10}, R_{13}, R_{16}$ exist).
+  \item \textbf{Layer-1 components of Theorem~\ref{thm:main}:}
+  \begin{itemize}
+    \item \texttt{Lower5\_19\_Analytic.lean}: exact algebraic/analytic cores of Lemmas~\ref{lem:21}, \ref{cor:22}, \ref{lem:A2}, \ref{lem:31}, \ref{lem:33} (\texttt{Re-sep}), \ref{lem:34} (Parts~1--3), and \ref{lem:42}(1).
+    \item \texttt{Lower5\_19\_CirclePack.lean}: branch-cut-free full-circle \texttt{Real.arccos} bijection on $\R^2$, regular-hexagon pinning (\texttt{deg\_six\_forces\_hexagon}), unit-circle arc packing, an abstract buffered-arc neighbor-count lemma for Lemma~\ref{lem:31} (taking the outward-arc angle bounds as hypotheses), and a full Euclidean proof of Lemma~\ref{lem:42}(1).
+    \item \texttt{Lower5\_19\_CertData.lean} \& \texttt{Lower5\_19\_Cert.lean}: pure-kernel \texttt{decide} verification of the exact 912-leaf partition (384 valid $(h,z)$ states, 860 Round-0 + 52 forced leaves, 256 forcing steps).
+    \item \texttt{Lower5\_19\_Soundness.lean}: per-vertex \texttt{DetailedSoundModel} proving global neighborhood bounds, first-principles tight-6 degree forcing ($\deg(v)=6$ and occupancy of all six Eisenstein unit sites via \texttt{deg\_six\_forces\_hexagon}), and conditional trace-scoped \texttt{replayTrace} induction over any caller-supplied geometric invariant projecting to \texttt{DetailedSoundModel}.
+    \item \texttt{Lower5\_19\_Intervals.lean}: pure-kernel integer-scaled interval arithmetic using Mathlib's \texttt{Real.cos\_bound}/\texttt{Real.sin\_bound} re-certifying all Class~II certificates (Certs~1--10 and all clauses of Cert~12a/b/c) directly as Euclidean theorems on $\R^2$ inside Lean's kernel.
+  \end{itemize}
+\end{itemize}
+
+\begin{remark}[Explicit Formalization Scope]\label{rem:scope}
+While Pollack's lower bound, $G_{11}$, $6/19$, Pach--T\'oth's $5/16$, and rhombus-ring impossibilities are end-to-end Lean~4 theorems directly on \texttt{g}, Theorem~\ref{thm:main} is \emph{not yet} an end-to-end Lean~4 theorem on \texttt{g}. The remaining unformalized bridge comprises: (i)~Layer~2 planar outer-face topology (Jordan-curve planarity, simple outer cycle, and polygon interior-angle sum in Lemmas~\ref{lem:A1}, \ref{lem:A3}--\ref{lem:A6}); (ii)~the remaining strip geometry and single-break reduction (applications of Lemma~\ref{lem:A2}, Lemmas~\ref{lem:A7}--\ref{lem:A12}, the strip-angle derivation of Lemma~\ref{lem:31}, Lemma~\ref{lem:32}, Lemma~\ref{lem:33} outside the \texttt{Re-sep} core, Lemma~\ref{lem:34} neighbor-count integration, and the reductions of Lemmas~\ref{lem:41} and \ref{lem:42}(2)--(4) from strip configurations to the certified parameter boxes); and (iii)~construction of the initial geometric invariant / \texttt{DetailedSoundModel} from a minimal counterexample and verification of its preservation across round refreshes. The unconditional proof of Theorem~\ref{thm:main} is complete in Sections~\ref{sec:strip}--\ref{sec:cert} and Appendices~\ref{app:strip}--\ref{app:prov}.
+\end{remark}
+
+\subsection{Exact Parity-Graded $\Q(\sqrt{3},\sqrt{1940987})$ Realization of the $5/16$ Pach--T\'oth Strip}\label{sec:pachtoth}
+To formalize the Pach--T\'oth~\cite{pach1996} $5/16$ upper bound without floating-point approximations, we constructed an exact algebraic realization of the 16-vertex glide-reflection block $B_{16}$ (Figure~\ref{fig:pt}) in the parity-graded biquadratic field $\Q(\sqrt{3}, \sqrt{M})$ with $M := 1940987$, $K := 3M = 5822961$, and common denominator $D := 12916956$:
+\begin{itemize}
+  \item Every vertex $v_i \in B_{16}$ ($0 \le i \le 15$) has exact coordinates $x_i = (x_{b,i}\sqrt{3} + x_{c,i}\sqrt{M})/D$ and $y_i = (y_{a,i} + y_{d,i}\sqrt{K})/D$ (using rational ellipse parameters $t_1 = 1/11$ and $t_2 = -1/6$ on $x^2 + 3y^2 = 1$).
+  \item Because $x$-coordinates lie in $\Q\sqrt{3} \oplus \Q\sqrt{M}$ and $y$-coordinates lie in $\Q \oplus \Q\sqrt{K}$, every squared distance $|u-v|^2$ and every inner product with the glide-axis vector $\tau = T(p_1)$ collapses into the single quadratic subfield $\Q(\sqrt{K})$.
+  \item The glide-reflection $T(v) = Av + p_1$ ($A^2 = I$, $A^\top = A$, $A\tau = \tau$) is an exact Euclidean isometry, reducing all-pairs verification across arbitrarily many blocks $B^{(0)}, \dots, B^{(q-1)}$ to $120$ intra-block ($m=0$) and $256$ adjacent-block ($m=1$) algebraic checks plus a single Cauchy--Schwarz glide-axis projection bound $\langle T^m(q) - p, \tau \rangle \ge 16 \ge \|\tau\|$ for all block gaps $m \ge 2$.
+  \item Three explicit disjoint-triangle covers of $B_{16}$ yield the 1-bit potential inequality $|I_k| + \psi(k-1) \le 5 + \psi(k)$ (where $\psi(k) = 1$ iff both output ports lie in the independent set $I_k$), telescoping to $|I| \le 5q + 1$ and proving
+  \[
+    g(n) \;\le\; 5\left\lfloor \frac{n}{16} \right\rfloor + 1 + (n \bmod 16) \qquad (\forall n \ge 0).
+  \]
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig4_pach_toth_g11.pdf}
+  \caption{Left: exact parity-graded $\Q(\sqrt{3},\sqrt{1940987})$ realization of three glide-reflected copies of the 16-vertex Pach--T\'oth block $B_{16}$ ($g(n) \le 5\lfloor n/16\rfloor + 1 + (n \bmod 16)$). Right: exact $\Z[\sqrt{3},\sqrt{11}]/12$ embedding of Pfender's 4-chromatic penny graph $G_{11}$ ($g(11) \le 4$).}
+  \label{fig:pt}
+\end{figure}
+
+\subsection{The $5/19$ Triple Barrier for Outer-Boundary Strip Deletion}\label{sec:barrier}
+A natural question is whether the same outer-boundary strip-deletion and equality-forcing paradigm can push $g(n)/n$ strictly above $5/19$ (for instance to $19/72$, $14/53$, $9/34$, or $4/15$). Computational and structural verification (\texttt{experiments/scripts/probe\_7\_barrier\_above\_5\_19.py}) establishes three simultaneous walls at $c = 5/19$:
+
+\begin{enumerate}[label=\textbf{Wall \arabic*.},leftmargin=*,align=left]
+  \item \textbf{Extinction of equality forcing for every $c > 5/19$.} Corollary~\ref{cor:22} ($|N(S)| \ge 3|S|$ for $1 \le |S| \le k$) holds iff $c \le k/(4k-1)$. Thus $k_{\max} = 5$ (forcing an anchored run of length $L = 2k_{\max} - 3 = 7$) holds at $c = 5/19$, but drops immediately to $k_{\max} = 4$ ($L = 5$) for \emph{every} $c > 5/19$ (including $19/72, 14/53, 9/34, 13/49, 4/15$). Worse, even if an $L=7$ strip were granted by an oracle, $N_{\max}(5)$ drops from $14$ to $13$ for all $c > 5/19$, so losing one neighbor from a 5-set with $\Npess = 15$ gives ratio $5/(5+14) = 5/19 < c$ (and identically for a 10-set with $\Npess = 29$, $10/(10+28) = 5/19 < c$). In \texttt{cert\_5\_19.json}, \textbf{92} forcing witnesses are 5-sets with $\Npess = 15$ and \textbf{4} are 10-sets with $\Npess = 29$ (\textbf{96} dying witnesses across 96 distinct steps); all 96 vanish identically above $5/19$.
+  \item \textbf{Zero-slack terminal leaves on $L=7$.} Exactly \textbf{86} terminal leaves in \texttt{cert\_5\_19.json} (68 Round-0 leaves and \textbf{18} forced leaves across 8 buckets, including all 12 forced rigid $h=3$ leaves and all 4 rigid $h=2$ \texttt{Zt} $*101110$ leaves) terminate at the exact ratio $5/19$ with zero slack.
+  \item \textbf{Hard stall on one-sided $k=4$ flat strips and 2-interval chord failure.} Exhaustive multi-round tight-6 forcing on one-sided defect-terminated flat strips of length $L=5$ hard-stalls at ratio $1/4$ after Round~1 (for both $q_1,\dots,q_3$ and $q_1,\dots,q_4$ exact, at both $c=9/34$ and $c=4/15$), and one-sided $L=6$ hard-stalls at $6/23$. (By contrast, two-sided degree-3-anchored runs close directly---at $4/15$ for $L=5$ via $\{p_0,p_2,p_4,p_6\}$ and at $7/26$ for $L=6$ via a 7-set---so they pose no barrier, whereas a one-sided run terminates at a boundary defect rather than a second degree-3 anchor.) Finally, attempting to restore $L \ge 7$ at $c = 9/34$ by merging two consecutive degree-3 boundary intervals using sets of size $m \in \{6,\dots,9\}$ ($N_{\max}(m) = 3m - 2$) places two degree-3 vertices strictly inside a potential chord cycle $Q$, pushing the Lemma~\ref{lem:A3} degree-deficit sum to $(4-2) + (4-2) + (4-3) + (4-3) = 6 \not< 6$ and breaking chord exclusion.
+\end{enumerate}
+
+Surpassing $5/19$ therefore requires a genuinely new mechanism beyond one-sided outer-boundary strip deletion (such as global discharging or deeper interior structure).
+
+% ============================================================================
+\appendix
+\section{Self-Contained Proof of Proposition~\ref{prop:23} at $k=5$}\label{app:strip}
+% ============================================================================
+
+This appendix proves every structural and geometric lemma needed for Proposition~\ref{prop:23} directly from elementary plane geometry, Lemma~\ref{lem:21}, and Corollary~\ref{cor:22} ($|N(S)| \ge 3|S|$ for $1 \le |S| \le 5$).
+
+\begin{lemma}[Planarity, $\Delta \le 6$, and $2$-Connectivity]\label{lem:A1}
+For a minimal counterexample $G = G(P)$ to Theorem~\ref{thm:main}, the straight-line drawing of $G$ is planar, $\Delta(G) \le 6$, and $G$ is $2$-connected. Hence the outer-face boundary is a simple cycle.
+\end{lemma}
+\begin{proof}
+\emph{Planarity:} If two unit segments cross properly at an interior point $z$, choose one endpoint $x$ of the first and one endpoint $y$ of the second with $|x-z|, |y-z| \le \frac12$. Then $|x-y| \le |x-z| + |z-y| \le 1$, with equality only if $x,z,y$ are collinear (impossible for a proper crossing); hence $|x-y| < 1$, a contradiction.
+\emph{Maximum degree $\le 6$:} The neighbors of $v$ lie on $\partial B_1(v)$ at pairwise distances $\ge 1$, so consecutive neighbors are separated by central angle $\ge \pi/3$, allowing at most $2\pi/(\pi/3) = 6$ neighbors.
+\emph{$2$-connectivity:} Disconnected graphs contradict minimality by summing over components. Suppose $x \in V(G)$ is a cut vertex, partitioning $V(G) \setminus \{x\} = A \sqcup B$ with no edges between $A$ and $B$. Put $H_A := G[A \cup \{x\}]$ and $H_B := G[B \cup \{x\}]$. Either $\alpha(H_A) = \alpha(G[A])$ (so a maximum independent set of $H_A$ avoids $x$ and combines with $G[B]$, giving $\alpha(G) \ge \alpha(H_A) + \alpha(G[B]) \ge \frac{5(|A|+1)}{19} + \frac{5|B|}{19} = \frac{5n}{19}$), or $\alpha(H_A) = \alpha(G[A]) + 1$ (so every maximum independent set of $H_A$ contains $x$; deleting $x$ gives an independent set of $G[A]$ of size $\alpha(G[A])$ avoiding $N(x)$, which combines with $H_B$ to give $\alpha(G) \ge \alpha(G[A]) + \alpha(H_B) \ge \frac{5n}{19}$). Both contradict the choice of $G$. Every $2$-connected plane graph has a simple outer-face boundary cycle.
+\end{proof}
+
+\begin{lemma}[Directed 3-Edge Angle-Sum Lemma]\label{lem:A2}
+Let $u = (0,0)$, $v = (1,0)$, and let $x, y \in \R^2$ ($x \neq y$) satisfy $|x-u| = |y-v| = 1$ and $|x-v|, |y-u|, |x-y| \ge 1$. Let $\alpha_u \in (0,2\pi)$ be the counterclockwise angle from $\overrightarrow{uv}$ to $\overrightarrow{ux}$, and let $\alpha_v \in (0,2\pi)$ be the clockwise angle from $\overrightarrow{vu}$ to $\overrightarrow{vy}$ (both measured into $\ImPart > 0$). Then $\alpha_u, \alpha_v \in [\pi/3, 5\pi/3]$ and $\alpha_u + \alpha_v \ge \pi$; moreover, if $|x-y| > 1$ strictly, then $\alpha_u + \alpha_v > \pi$ strictly.
+\end{lemma}
+\begin{proof}
+Since $|x-v|^2 = 2 - 2\cos\alpha_u \ge 1$, $\cos\alpha_u \le \frac12$, so $\alpha_u \in [\pi/3, 5\pi/3]$; symmetrically $\alpha_v \in [\pi/3, 5\pi/3]$. If $\alpha_u \ge \pi$ or $\alpha_v \ge \pi$, then $\alpha_u + \alpha_v \ge 4\pi/3 > \pi$ strictly. Otherwise $\alpha_u, \alpha_v \in [\pi/3, \pi)$, so $x = (\cos\alpha_u, \sin\alpha_u)$ and $y = (1 - \cos\alpha_v, \sin\alpha_v)$ satisfy
+\[
+  |x-y|^2 \;=\; (1 - \cos\alpha_u - \cos\alpha_v)^2 + (\sin\alpha_u - \sin\alpha_v)^2 \;=\; 1 - 8\cos\frac{\alpha_u + \alpha_v}{2}\sin\frac{\alpha_u}{2}\sin\frac{\alpha_v}{2}.
+\]
+Because $\sin(\alpha_u/2) > 0$ and $\sin(\alpha_v/2) > 0$, $|x-y| \ge 1 \iff \cos\frac{\alpha_u+\alpha_v}{2} \le 0 \iff \alpha_u + \alpha_v \ge \pi$, with strict inequality $|x-y| > 1 \iff \alpha_u + \alpha_v > \pi$.
+\end{proof}
+
+\begin{lemma}[Simple-Cycle Curvature Bound]\label{lem:A3}
+Let $Q$ be a simple cycle in $G$, and let $H$ be the plane subgraph of $G$ consisting of all vertices and edges on or inside the closed disk bounded by $Q$. If $D_j$ is the number of vertices on $Q$ of degree $j$ in $H$, then
+\[
+  \sum_{j \ge 2} (4 - j) D_j \;\ge\; 6.
+\]
+\end{lemma}
+\begin{proof}
+At a vertex $v \in V(Q)$ with $\deg_H(v) = j$, the polygon interior angle $\theta_Q(v)$ is partitioned into $j-1$ consecutive gaps of size $\ge \pi/3$, so $\theta_Q(v) \ge (j-1)\frac{\pi}{3}$. Summing over all $t = \sum_{j\ge 2} D_j$ vertices of $Q$ gives $(t - 2)\pi = \sum_{v\in V(Q)} \theta_Q(v) \ge \frac{\pi}{3}\sum_{j\ge 2}(j-1)D_j$. Multiplying by $3/\pi$ and subtracting $3t = \sum_{j\ge 2} 3D_j$ yields $\sum_{j\ge 2}(4-j)D_j \ge 6$.
+\end{proof}
+
+\begin{lemma}[Outer-Boundary Defect-Curvature Inequality]\label{lem:A4}
+Let $C = v_0 v_1 \dots v_{t-1} v_0$ be the outer boundary of $G$, oriented counterclockwise (interior to the left). A boundary edge $uv$ is \emph{triangular} if $u$ and $v$ have a common neighbor (necessarily unique and interior). Put $\theta(v)$ for the interior angle of $C$ at $v$ and $\tau(v) := \theta(v) - \pi$. A \emph{boundary defect} is a nontriangular boundary edge or a boundary vertex of degree $5$ or $6$. An \emph{anchored triangular run} of length $k$ is a sequence $v_{a+1}, \dots, v_{a+k}$ of consecutive degree-$4$ boundary vertices such that every edge $v_j v_{j+1}$ ($a \le j \le a+k$) is triangular and at least one end is anchored: at the left end, $\deg(v_a) = 3$ and either $\deg(v_{a-1}) = 3$ or ($\deg(v_{a-1}) = 4$ and $v_{a-1}v_a$ is triangular); the right-end condition is the mirror. A run is \emph{concave} if $\sum_{j=a+1}^{a+k} \tau(v_j) \ge \pi/3$.
+Let $b$ be the number of nontriangular boundary edges, $d_j$ the number of boundary vertices of degree~$j$, and $\mathcal{R}$ any family of pairwise vertex-disjoint anchored triangular runs, $B$ of which are concave. Then
+\[
+  d_3 \;\ge\; d_5 + 2d_6 + b + B + 6.
+\]
+\end{lemma}
+\begin{proof}
+At each $v \in C$ of degree $j$, write $\theta(v) = (j-1)\frac{\pi}{3} + E(v)$, where $E(v) \ge 0$ sums the excesses above $\pi/3$ over the $j-1$ interior neighbor gaps. For each nontriangular boundary edge $uv$ (oriented CCW along $C$), let $ux$ be immediately CCW from $\overrightarrow{uv}$ around $u$ (angle $\alpha_u$) and $vy$ immediately CW from $\overrightarrow{vu}$ around $v$ (angle $\alpha_v$). Since $uv$ is nontriangular, $x \neq y$, so Lemma~\ref{lem:A2} gives $(\alpha_u - \frac{\pi}{3}) + (\alpha_v - \frac{\pi}{3}) \ge \frac{\pi}{3}$. Distinct nontriangular edges use distinct interior gaps. Every concave run in $\mathcal{R}$ consists of degree-$4$ vertices incident only with triangular boundary edges, so their excesses $\sum \tau(v) \ge \pi/3$ are disjoint from each other and from all nontriangular-edge gaps. Summing over $C$ gives $(t - 2)\pi \ge \frac{\pi}{3}(2d_3 + 3d_4 + 4d_5 + 5d_6 + b + B)$, and substituting $t = d_3 + d_4 + d_5 + d_6$ yields $d_3 \ge d_5 + 2d_6 + b + B + 6$.
+\end{proof}
+
+\begin{lemma}[Interval Defect Forcing at $k=5$]\label{lem:A5}
+Let $u = x_0, x_1, \dots, x_D = v$ be the forward outer-boundary path between two consecutive degree-$3$ boundary vertices, and let $x_{D+1}$ be the next boundary vertex after $v$. Suppose this interval contains no anchored triangular run of length $\ge 7$ and no boundary defect, except possibly the edge $x_0 x_1$ or the vertex $x_1$. Then at least one of $x_{D+1}$ and $v x_{D+1}$ is a boundary defect, unless $D=1$ and $uv$ is nontriangular.
+\end{lemma}
+\begin{proof}
+Assume neither $x_{D+1}$ nor $v x_{D+1}$ is a defect. Then $\deg(x_{D+1}) \in \{3,4\}$, $v x_{D+1}$ is triangular, every $x_2, \dots, x_{D-1}$ has degree~$4$, and every edge $x_1 x_2, \dots, v x_{D+1}$ is triangular. If $D \ge 3$, $x_2, \dots, x_{D-1}$ is a right-anchored triangular run of length $D-2 \le 6$, so $D \le 8$. Put $k := \lceil D/2 \rceil + 1 \le 5$ and $S := \{x_0, x_2, \dots, x_{2\lceil D/2 \rceil}\}$. By Lemma~\ref{lem:A3} on $C$, $d_3 \ge 6$, so $x_0, \dots, x_{D+1}$ are distinct.
+
+\emph{Independence of $S$:} If $D$ is odd, $x_{D-1}, x_{D+1}$ both lie on triangular edges at the degree-$3$ vertex $v$, hence share $v$ and $v$'s unique third neighbor $q$, placing them at distance $\sqrt{3} > 1$. For any other pair $x_{2a}, x_{2b} \in S$ ($a < b$), an edge $x_{2a}x_{2b}$ together with the outer-boundary path $x_{2a} \dots x_{2b}$ forms a simple cycle $Q$ whose closed-disk subgraph $H$ retains all incident edges of every internal vertex of $x_{2a} \dots x_{2b}$. Every such internal vertex has degree $\ge 4$ except possibly $v = x_D$ (when $D$ is odd and $x_{2b} = x_{D+1}$), giving $\sum_{z \in Q}(4 - \deg_H(z)) \le (4-2)+(4-2)+(4-3) = 5 < 6$, contradicting Lemma~\ref{lem:A3}.
+
+\emph{Neighborhood bound:} If $D$ is even, $x_0, x_D$ have degree $3$ and the rest have degree $4$, with $k-1$ shared skipped boundary vertices, giving $|N(S)| \le (4k-2) - (k-1) = 3k - 1$. If $D$ is odd (excluding nontriangular $D=1$), the degree sum is $\le 4k - 1$, while the last pair shares $2$ neighbors ($v, q$) and earlier consecutive pairs share $k-2$ skipped vertices, again giving $|N(S)| \le 3k - 1$. Since $k \le 5$, both contradict Corollary~\ref{cor:22}.
+\end{proof}
+
+\begin{lemma}[Existence of a Nonconcave Anchored Run of Length $7$]\label{lem:A6}
+There exist consecutive outer-boundary vertices $p_{-1}, p_0, p_1, \dots, p_7, p_8$ (after reflecting the plane if needed while keeping the interior to the left of the CCW walk) with $\deg(p_0) = 3$, $\deg(p_i) = 4$ ($1 \le i \le 7$), $\sum_{i=1}^{7} \tau_i < \pi/3$, every edge $p_j p_{j+1}$ ($0 \le j \le 7$) triangular, and either $\deg(p_{-1}) = 3$ or ($\deg(p_{-1}) = 4$ and $p_{-1}p_0$ triangular).
+\end{lemma}
+\begin{proof}
+List the degree-$3$ boundary vertices cyclically as $u_1, \dots, u_s$ ($s = d_3 \ge 6$), dividing $C$ into $s$ forward intervals. Put $N := b + d_5 + d_6$; choose one anchored triangular run of length $\ge 7$ inside every interval containing one, letting $A$ be the number chosen and $B$ the number that are concave. We prove $N + A \ge d_3$. If every interval has a defect or chosen run this is immediate; otherwise relabel so $[u_1, u_2]$ has neither. Let $M_j$ count defects and chosen runs in the first $j$ intervals. By induction on $j$: $M_j \ge j - 1$, and whenever $M_j = j - 1$, the start of the $(j+1)$-st interval has a defect. At $j=1$, $M_1 = 0$ and Lemma~\ref{lem:A5} applies directly. At step $j$, if $M_{j-1} = j - 2$ and the $j$-th interval is a single nontriangular edge $u_j u_{j+1}$, merge it with the $(j-1)$-st interval $y_0, \dots, y_E = u_j$: then $E \le 8$, and $S := \{y_0, y_2, \dots, y_E\}$ ($E$ even, $|S| \le 5$) or $S := \{y_0, y_2, \dots, y_{E-1}, u_{j+1}\}$ ($E$ odd, $|S| \le 5$) is independent (a chord $y_{E-1} u_{j+1}$ would make $u_j u_{j+1}$ triangular; any other chord violates Lemma~\ref{lem:A3} with deficit $\le 5 < 6$) and satisfies $|N(S)| \le 3|S| - 1$, contradicting Corollary~\ref{cor:22}. At $j=s$, $M_s = s - 1$ would place a defect at the start of $[u_1, u_2]$, contradiction. Hence $N + A = M_s \ge d_3$. By Lemma~\ref{lem:A4}, $d_3 \ge N + d_6 + B + 6$, so $A \ge B + 6 > B$, producing a nonconcave chosen run of length $\ge 7$. Reflecting if needed so it is left-anchored and taking its first $7$ vertices yields $p_{-1}, p_0, \dots, p_8$.
+\end{proof}
+
+\begin{lemma}[Base Strip Separations]\label{lem:A7}
+Fix $p_{-1}, p_0, \dots, p_8$ and $q_j = p_j + \omega e_j$ ($0 \le j \le 7$) from Lemma~\ref{lem:A6}, and write $t_b = p_b + \omega(e_b + e_{b+1})$ whenever defined. Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item Normalized with $p_0 = 0, e_0 = 1$: $\RePart(p_{-1}) < \frac12$, and $|p_{-1} - v| > 1$ for every $p_j, q_j, t_j$ ($j \ge 1$).
+  \item $|p_b - p_a| > 1$ ($b - a \ge 2$); $|p_a - q_b| > 1$ ($a \notin \{b,b+1\}$); $|p_a - t_b| > 1$ ($\forall a,b$); $|q_b - q_a| > 1$ ($b - a \ge 2$); $|q_a - t_b| > 1$ ($a \notin \{b,b+1\}$); $|t_b - t_a| > 1$ ($b - a \ge 2$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Since $|p_{-1}| = |p_1| = 1$ and $|p_{-1} - p_1| \ge 1$, $\RePart(p_{-1}) \le \frac12$; equality puts $p_{-1}$ either at $q_0$ (interior) or at the exterior equilateral apex of $p_0 p_1$ (forming an empty exterior triangle), both impossible. Thus $\RePart(p_{-1}) < \frac12$, while every $e_j$ ($j \ge 1$) has angle in $(-\frac{\pi}{3}, 0]$ ($\RePart(e_j) > \frac12$, $\RePart(\omega e_j) \ge \frac12$), giving $\RePart(p_j) > \frac32$ ($j \ge 2$), $\RePart(q_j) \ge \frac32$ ($j \ge 1$), and $\RePart(t_j) \ge 2$ ($j \ge 1$).
+
+(2) Rotating so the earliest edge vector in each difference is $1$ (or $e_{b+1}=1$ for $p_a - t_b$, $q_a - t_b$, $t_b - t_a$ with $a \ge b+2$), every forward vector $e_j$ has $\RePart(e_j) > \frac12$ and $\RePart(\omega e_j) \ge \frac12$, while backward $\RePart((1-\omega)e_b) \ge \frac12$:
+\begin{itemize}
+  \item $|p_{a+2} - p_a| = 2\cos(\tau_{a+1}/2) > \sqrt{3}$; for $b \ge a+3$, $\RePart(p_b - p_a) > 1 + \frac{b-a-1}{2} > 1$.
+  \item $q_b - p_a$ ($a < b$) has $\RePart \ge \frac32$; $|p_{b+2} - q_b| = 2\cos(\frac{\pi}{6} - \frac{\tau_{b+1}}{2}) \ge \sqrt{3}$; for $a \ge b+3$, $\RePart(p_a - q_b) > \frac32$.
+  \item For $p_a$ vs $t_b$: $\RePart(t_b - p_a) > 2$ ($a < b$); $|t_b - p_b| = |e_b + e_{b+1}| > \sqrt{3}$; $|t_b - p_{b+1}|^2 = 2 - 2\cos(\frac{2\pi}{3} - \tau_{b+1}) > 1$; $|p_{b+2} - t_b| = |e_b + e_{b+1}| > \sqrt{3}$; and for $a \ge b+3$ in frame $e_{b+1}=1$, $\RePart(p_a - t_b) > \frac32$.
+  \item $\RePart(q_b - q_a) > \frac32$ ($b \ge a+2$); $\RePart(t_b - q_a) \ge \frac32$ ($b \ge a+1$); $\RePart(q_a - t_b) \ge \frac32$ ($a \ge b+2$, frame $e_{b+1}=1$); and $\RePart(t_b - t_a) \ge 2$ ($b \ge a+2$, frame $e_{a+1}=1$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Second-Layer Outward Neighbors at $k=5$]\label{lem:A8}
+For every $1 \le i \le 6$, $q_i$ has at most two neighbors outside $\{p_i, p_{i+1}, q_{i-1}, q_{i+1}\}$. For every $1 \le i \le 5$, $q_i$ has \emph{exactly two} such outward neighbors $r_i, s_i$, in CCW cyclic order $q_{i+1}, s_i, r_i, q_{i-1}, p_i, p_{i+1}$ around $q_i$.
+\end{lemma}
+\begin{proof}
+\emph{At most two ($1 \le i \le 6$):} Note $q_7$ exists because $p_7 p_8$ is triangular. Suppose $q_i$ had three outward neighbors $a_1, a_2, a_3$ in CCW order from $q_{i+1}$ to $q_{i-1}$. Put $\sigma := \angle_{\mathrm{CCW}}(\overrightarrow{q_i p_{i+1}}, \overrightarrow{q_i a_1})$ and $\rho := \angle_{\mathrm{CW}}(\overrightarrow{q_i p_i}, \overrightarrow{q_i a_3})$. Then $\rho + \sigma \le \pi$, while Lemma~\ref{lem:A2} on $(p_i, q_i)$ with $(q_{i-1}, a_3)$ and on $(q_i, p_{i+1})$ with $(a_1, q_{i+1})$ gives $(\frac{\pi}{3} + \tau_i) + \rho \ge \pi$ and $\sigma + (\frac{\pi}{3} + \tau_{i+1}) \ge \pi$. Adding yields $\tau_i + \tau_{i+1} \ge \frac{\pi}{3}$, contradicting $\sum_{k=1}^{7} \tau_k < \frac{\pi}{3}$.
+
+\emph{At least two ($1 \le i \le 5$):} Suppose $q_i$ had at most one outward neighbor. Set $B_i := \{p_{i+2}, p_{i-1}, p_{i-3}, \dots\}$ (descending to $p_0$ for odd $i$ and $p_{-1}$ for even $i$; note $i+2 \le 7$, so $\deg(p_{i+2}) = 4$) and $S_i := B_i \cup \{q_i\}$. Then $|S_i| = \lfloor i/2 \rfloor + 3 \le 5$, and $S_i$ is independent by Lemma~\ref{lem:A7}. In all cases (noting that if $i$ is even and $\deg(p_{-1})=4$, $p_{-1}, p_1$ share both $p_0$ and $q_0$), $|N(B_i)| \le 3|B_i| + 1$. Since $\{p_i, p_{i+1}, q_{i-1}, q_{i+1}\} \subseteq N(B_i)$, $q_i$ adds at most $1$ new neighbor, yielding $|N(S_i)| \le 3|S_i| - 1$, contradicting Corollary~\ref{cor:22}.
+\end{proof}
+
+\begin{lemma}[Coincidence Formula and Adjacency Equivalences]\label{lem:A9}
+Whenever $t_i = s_i = r_{i+1}$ is defined ($1 \le i \le 4$), $t_i = p_i + \omega(e_i + e_{i+1})$. Moreover, $q_{i-1} q_i \in E \iff \tau_i = 0$ ($1 \le i \le 7$), $t_i t_{i+1} \in E \iff \tau_{i+1} + \tau_{i+2} = 0$ (when both are defined), and $|q_{i+2} - t_i| \ge \sqrt{3}$.
+\end{lemma}
+\begin{proof}
+The unit circles around $q_i, q_{i+1}$ meet at $p_{i+1}$ and $q_i + q_{i+1} - p_{i+1} = p_i + \omega(e_i + e_{i+1}) = t_i$. Next, $q_i - q_{i-1} = (1-\omega)e_{i-1} + \omega e_i$ and $t_{i+1} - t_i = (1-\omega)e_i + \omega e_{i+2}$ are sums of two unit vectors separated by angles $\frac{2\pi}{3} - \tau_i$ and $\frac{2\pi}{3} - (\tau_{i+1}+\tau_{i+2})$ in $(\frac{\pi}{3}, \frac{2\pi}{3}]$, having unit norm iff the turn is $0$. Finally, in frame $e_i = 1, e_{i+1} = e^{-ia}, e_{i+2} = e^{-i(a+b)}$ ($a,b \ge 0, a+b < \pi/3$), $|q_{i+2} - t_i|^2 = 3 + 2H(a,b)$ with $H(a,b) = \cos a + \cos(\frac{2\pi}{3} - b) + \cos(\frac{2\pi}{3} - a - b)$; since $\partial_b H > 0$, $H(a,b) \ge H(a,0) = \cos(a - \frac{\pi}{3}) - \frac12 \ge 0$, so $|q_{i+2} - t_i| \ge \sqrt{3}$.
+\end{proof}
+
+\begin{lemma}[Break Quadrilateral Convexity and Angle Bound]\label{lem:A10}
+Let $A, B, C, D$ be distinct points with mutual distances $\ge 1$, $|A-B| = |C-D| = 1$, and $|A-D| = 2\sin(\alpha/2)$ with $\frac{\pi}{3} \le \alpha < \frac{2\pi}{3}$. Suppose $B, C$ lie in the same open half-plane bounded by line $AD$ and segments $AB, CD$ do not cross. Then $ABCD$ is convex and $\angle ABC + \angle BCD \le \alpha + \frac{2\pi}{3}$.
+\end{lemma}
+\begin{proof}
+Clearly $ABCD$ is simple with convex angles at $A, D$. Put $r := |B-C| \ge 1$, $s := |B-D| \ge 1$, $d := |A-D| < \sqrt{3}$. In $\triangle BCD$, $\cos\angle DBC = \frac{r^2+s^2-1}{2rs} \ge \frac12 \implies \angle DBC \le \frac{\pi}{3}$; in $\triangle ABD$, $\cos\angle ABD = \frac{1+s^2-d^2}{2s} > \frac{s^2-2}{2s} \ge -\frac12 \implies \angle ABD < \frac{2\pi}{3}$. Hence $\angle ABD + \angle DBC < \pi$, so $B$ (and symmetrically $C$) is convex.
+
+Place $A=(0,0)$, $D=(d,0)$, $B=(\cos x, \sin x)$, $C=(d - \cos y, \sin y)$ with $x = \angle DAB, y = \angle CDA \ge L := \arccos(d/2) = \frac{\pi - \alpha}{2}$. Suppose $x + y < \frac{4\pi}{3} - \alpha = 2L + \frac{\pi}{3}$; put $u := \frac{x+y}{2} \in [L, L + \frac{\pi}{6})$ and $v := \frac{x-y}{2}$ ($|v| \le u - L$). Then $|B-C|^2 = d^2 + 4\cos^2 u - 4d\cos u \cos v$ is maximized (as $\cos u > 0$) at $|v| = u - L$, i.e., $\min(x,y) = L$. If $y = L$, then $|C-A| = 1$, so $B$ and $C$ lie on $\partial B_1(A)$ at angle $2(u - L) < \frac{\pi}{3}$, forcing $|B-C| < 1$, contradiction. Thus $x + y \ge \frac{4\pi}{3} - \alpha$ and $\angle ABC + \angle BCD = 2\pi - (x+y) \le \alpha + \frac{2\pi}{3}$.
+\end{proof}
+
+\begin{lemma}[Break Turn Inequalities]\label{lem:A11}
+If $i \in \{1,2,3,4\}$ is a break ($s_i \neq r_{i+1}$), then
+\[
+  \tau_i + 2\tau_{i+1} + \tau_{i+2} \;\ge\; \frac{\pi}{3} \qquad \text{and} \qquad \tau_i + \tau_{i+1} \;\ge\; \angle q_{i+1} p_{i+1} r_{i+1}.
+\]
+\end{lemma}
+\begin{proof}
+Put $\alpha := \frac{\pi}{3} + \tau_{i+1}$, $\alpha' := \frac{\pi}{3} + \tau_i$, $\alpha'' := \frac{\pi}{3} + \tau_{i+2}$, $\beta := \angle p_{i+1} q_i s_i$, $\beta' := \angle r_i q_i p_i$, $\varepsilon := \angle r_{i+1} q_{i+1} p_{i+1}$, $\varepsilon' := \angle p_{i+2} q_{i+1} s_{i+1}$, $\gamma := \angle q_i s_i r_{i+1}$, $\delta := \angle s_i r_{i+1} q_{i+1}$. By Lemma~\ref{lem:A2}, $\alpha' + \beta' \ge \pi$ and $\alpha'' + \varepsilon' \ge \pi$, while $\beta' \le \frac{4\pi}{3} - \beta$ and $\varepsilon' \le \frac{4\pi}{3} - \varepsilon$; thus $\beta \le \frac{2\pi}{3} + \tau_i < \pi$ and $\varepsilon \le \frac{2\pi}{3} + \tau_{i+2} < \pi$. Since $\beta, \varepsilon \ge \frac{\pi}{3} > \frac{\pi - \alpha}{2}$, $s_i$ and $r_{i+1}$ lie strictly in the open half-plane $\mathcal{H}^+$ of line $q_i q_{i+1}$ opposite $p_{i+1}$, and $q_i s_i, q_{i+1} r_{i+1}$ do not cross. Lemma~\ref{lem:A10} gives convexity of $q_i s_i r_{i+1} q_{i+1}$ and $\gamma + \delta \le \alpha + \frac{2\pi}{3}$. The simple pentagon $p_{i+1} q_{i+1} r_{i+1} s_i q_i$ satisfies $\alpha + \beta + \gamma + \delta + \varepsilon = 3\pi$, so
+\[
+  \tau_i + 2\tau_{i+1} + \tau_{i+2} \;=\; \alpha' + 2\alpha + \alpha'' - \frac{4\pi}{3} \;\ge\; \beta + \varepsilon + 2\alpha - 2\pi \;=\; \alpha - (\gamma + \delta) + \pi \;\ge\; \frac{\pi}{3}.
+\]
+In particular $\tau_{i+1} > 0$ since $\sum_{k=1}^{7} \tau_k < \frac{\pi}{3}$.
+
+For the second inequality, put $a := \frac{\pi - \beta}{2} \in (0,\frac{\pi}{3}]$, $b := \frac{\pi - \varepsilon}{2} \in (0,\frac{\pi}{3}]$, $h := \angle r_{i+1} p_{i+1} s_i$, and $d := |p_{i+1} - r_{i+1}| \in [1,2]$. Segments $p_{i+1} s_i$ and $p_{i+1} r_{i+1}$ (each of length $< 2$) cross the open segment $q_i q_{i+1}$ at points $X, Y$. Note $X \neq Y$, else $p_{i+1}, s_i, r_{i+1}$ would be collinear on one ray, forcing $\max(|p_{i+1}-s_i|, |p_{i+1}-r_{i+1}|) \ge 1 + |s_i - r_{i+1}| \ge 2$. If $a + b > \alpha$, then $q_i, Y, X, q_{i+1}, r_{i+1}, s_i$ would lie in CCW order around the convex quadrilateral $q_i q_{i+1} r_{i+1} s_i$, forcing chords $Y r_{i+1}$ and $X s_i$ to cross strictly inside $\mathcal{H}^+$, impossible since their carrier rays already meet at $p_{i+1} \notin \mathcal{H}^+$. Thus $a + b < \alpha$ and $\tau_{i+1} = a + h + b - \frac{\pi}{3}$.
+
+Now $\tau_i \ge \frac{\pi}{3} - 2a$, and the cosine rule in $\triangle s_i p_{i+1} r_{i+1}$ with $|s_i - r_{i+1}| \ge 1$ gives $\cos h \le \frac{d^2 - 1 + 4\cos^2 a}{4d\cos a}$. If $a \le \frac{\pi}{6}$, then $4\cos^2 a \ge 3 \ge d + 1$, giving $\cos h \le \cos a \implies h \ge a$ and $\tau_i + \tau_{i+1} \ge (\frac{\pi}{3} - 2a) + (2a + b - \frac{\pi}{3}) = b$. If $a \in [\frac{\pi}{6}, \frac{\pi}{3}]$, then $1 + \cos 2a \le \frac32$ and $\sin 2a \ge \frac{\sqrt{3}}{2}$, so $d^2 - 1 + (2-d)(1+\cos 2a) \le d^2 - \frac{3d}{2} + 2 \le \frac{3d}{2} \le \sqrt{3}\,d\sin 2a$ (as $(d-1)(d-2) \le 0$), yielding $\cos h \le \cos(\frac{\pi}{3} - a) \implies a + h \ge \frac{\pi}{3}$ and $\tau_i + \tau_{i+1} \ge \tau_{i+1} \ge b$.
+\end{proof}
+
+\begin{lemma}[At Most One Break Among $\{1,2,3,4\}$]\label{lem:A12}
+At most one index $h \in \{1,2,3,4\}$ is a break ($s_h \neq r_{h+1}$), and when a break occurs, $\tau_{h+1} > 0$.
+\end{lemma}
+\begin{proof}
+Suppose two breaks occur at $1 \le i < j \le 4$. If $j \ge i+2$, averaging the first inequality of Lemma~\ref{lem:A11} at $i$ and $j$ gives $\sum_{k=1}^{7} \tau_k \ge \frac{\pi}{3}$, contradiction. If $j = i+1$, summing the second inequality of Lemma~\ref{lem:A11} at $i$ and its reflection at $i+1$ yields $\sum_{k=1}^{7} \tau_k \ge \angle q_{i+1} p_{i+1} r_{i+1} + \angle s_{i+1} p_{i+2} q_{i+1}$. Summing angles around $q_{i+1}$ from $\triangle p_{i+1} q_{i+1} r_{i+1}$, $\triangle p_{i+2} q_{i+1} s_{i+1}$, and equilateral $\triangle p_{i+1} p_{i+2} q_{i+1}$ gives
+\[
+  \angle q_{i+1} p_{i+1} r_{i+1} + \angle s_{i+1} p_{i+2} q_{i+1} \;=\; \frac{1}{2}\Bigl(\frac{\pi}{3} + \angle s_{i+1} q_{i+1} r_{i+1}\Bigr) \;\ge\; \frac{\pi}{3},
+\]
+again contradicting $\sum_{k=1}^{7} \tau_k < \frac{\pi}{3}$.
+\end{proof}
+
+% ============================================================================
+\section{Verifier Axiom-to-Proof Provenance Table}\label{app:prov}
+% ============================================================================
+
+Table~\ref{tab:prov} maps every rule implemented in the standalone verifier (\texttt{verify\_cert\_5\_19\_standalone.py}) and its Lean~4 counterpart (\texttt{Erdos1066/Lower5\_19\_Cert.lean}) one-to-one to a proved theorem or interval certificate in this paper.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{One-to-one provenance of every certificate-verifier rule.}
+  \label{tab:prov}
+  \begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
+    \toprule
+    Verifier Rule / State Axiom & Backing Proof / Certificate \\
+    \midrule
+    Base strip edges, $\ext$ caps for $p_{-1}, p_0..p_7, q_1..q_6$ & Proposition~\ref{prop:23} (Lemmas~\ref{lem:A6}, \ref{lem:A8}) \\
+    Base strip separations \& flat $q_i q_{i+1}, t_i t_{i+1}$ rules & Proposition~\ref{prop:23}(3)--(4) (Lemmas~\ref{lem:A7}, \ref{lem:A9}) \\
+    Unconditional cap $\ext(t_i) \le 2$ & Lemma~\ref{lem:31} (analytic) \\
+    Break-pair cap $\ext(s_h), \ext(r_{h+1}) \le 2$ ($h\in\{2,3\}$) & Lemma~\ref{lem:32} (Steps~1--4, analytic) \\
+    \texttt{B-sep} \& \texttt{Re-sep} ($s_h, r_{h+1}$ vs strip/flat patch) & Lemma~\ref{lem:33}(1) (analytic) \\
+    Flat-vs-nonflat separations & Lemma~\ref{lem:33}(2) (analytic) \\
+    Flat lattice coords, flank merges, $(-1,1)/(R-L+1,1)$ cap & Lemma~\ref{lem:A1}, cyclic order, $2\sin(\tau/2)<1$ (\S\ref{sec:cert}) \\
+    Lemma~D1 ($h=3$ rigid: $r_4 \not\sim L^*$, $\ext(r_4) \le 1$) & Lemma~\ref{lem:34}(1)--(2) (closed-form analytic) \\
+    Lemma~C pair saving $(t_3, t_4, 1)$ ($h=2$ rigid, $\tau_5 > 0$) & Lemma~\ref{lem:41} / Cert~10 (\texttt{mpmath.iv} + Lean~4) \\
+    Rigid $h=2$ cap $\deg(L_{-1,3}) \le 5$ whenever $w^*, L_{0,3}$ exist & Lemma~\ref{lem:42}(1) (analytic + Lean~4) \\
+    D2 dynamic caps (\texttt{Y1}, \texttt{Y2}, \texttt{Z}, \texttt{Z\_notouch}) & Lemma~\ref{lem:42}(2)--(3) / Certs~1--9 (\texttt{mpmath.iv} + Lean~4) \\
+    All D2 separations for $w^*, x_1, y, y_1$ ($y_1, w^*$ unseparated) & Lemma~\ref{lem:42}(4) / Cert~12 (\texttt{mpmath.iv} + Lean~4) \\
+    Witness inequalities ($5N \le 14|S|$, $5(N-1) \le 14|S|$, flank-free) & Lemma~\ref{lem:21}(1)--(2) + \texttt{Lower5\_19\_Soundness.lean} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

@@ -7,3 +7,6 @@ import Erdos1066.RhombusImpossibility
 import Erdos1066.Lower5_19_Analytic
 import Erdos1066.Lower5_19_CertData
 import Erdos1066.Lower5_19_Cert
+import Erdos1066.Lower5_19_CirclePack
+import Erdos1066.Lower5_19_Soundness
+import Erdos1066.Lower5_19_Intervals
