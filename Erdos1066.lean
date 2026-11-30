@@ -14,3 +14,6 @@ import Erdos1066.Lower5_19_PolygonalJordan
 import Erdos1066.Lower5_19_PolygonAngleSum
 import Erdos1066.Lower5_19_OuterFace
 import Erdos1066.Lower5_19_OuterStrip
+import Erdos1066.Lower5_19_StripBreak
+import Erdos1066.Lower5_19_ClassI
+import Erdos1066.Lower5_19_ClassII

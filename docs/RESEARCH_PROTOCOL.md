@@ -17,9 +17,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_181c3c10d4a8` *(root `ctx_c6a45ef6537b`, prev `ctx_e029cf0053ea`)* | active (`--keep-open`) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_ce808dade8be` *(root `ctx_c6a45ef6537b`, prev `ctx_181c3c10d4a8`)* | active (`--keep-open`) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`)* | English | `ctx_5c0359b04f13` *(root `ctx_27f4d1b4f0c6`)* | kept open *(third-party quota cooldown until ~04:35 KST after completing Gate 1)* |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_5dc58d7225cd` *(root `ctx_d1ed64466a60`, prev `ctx_807ee6599607`)* | active (`--keep-open`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_5f2302733b93` *(root `ctx_d1ed64466a60`, prev `ctx_5dc58d7225cd`)* | active (`--keep-open`) |
 
 ## 3. Debate & Verification Logs
 
