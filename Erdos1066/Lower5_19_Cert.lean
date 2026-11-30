@@ -28,14 +28,14 @@ formal soundness bridge to `Erdos1066.lemma_2_1_contradiction` and
    witness yields `False` and a passing forcing witness forces exact zero-slack neighborhood
    saturation `|N_G(S)| = N`.
 
-## Formalization Scope (Explicit Boundary)
-This module does **not** prove `g n ≥ ⌈5n / 19⌉` as an end-to-end Lean 4 theorem.
-The Euclidean-geometry-to-`StripState` reduction — namely Proposition 2.3 / Appendix A
-(except Lemma A.2), Lemma 3.2 (B), the Lemma 3.3 flat-vs-nonflat bounds, Lemma 4.1 (C) and
-Lemma 4.2(2)–(4) (50-digit outward-rounded interval Certs 1–12), the forcing semantics
-("tight-6 ⇒ lattice sites occupied"), and preservation of `SoundModel` along forcing chains —
-is proved in `docs/PROOF_5_19.md` + `experiments/scripts/certify_5_19_intervals.py` (audited
-PASS at Gate 5b) and enters Lean here through the `SoundModel` hypothesis.
+## Formalization Scope (Module Layer)
+At this module's standalone Layer-1 level, `checkWitness_final_sound` and `checkWitness_force_sound`
+take `SoundModel G st` as an explicit hypothesis. The complete end-to-end Layer-2 Lean 4 proof of
+`Erdos1066.lower_5_19 (n : ℕ) : (5 * n + 18) / 19 ≤ g n` — discharging `SoundModel` / `DetailedSoundModel`
+directly from a minimal counterexample via Pillar I (`PolygonalJordan`, `PolygonAngleSum`, `OuterFace`,
+`OuterStrip`), Pillar II (`StripBreak`, `ClassI`, `ClassII`), and Pillar III (`LatticeFlank`, `Invariant`,
+`Preservation`, `Steps`) — is assembled in `Erdos1066/Lower5_19_Main.lean` (zero `sorry`,
+zero `native_decide`, standard kernel axioms only).
 -/
 
 namespace Erdos1066.Lower5_19

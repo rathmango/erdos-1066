@@ -4,13 +4,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Core Analytic & Algebraic Lemmas for `g(n) ≥ ⌈5n / 19⌉` (`PROOF_5_19.md`)
 
-**Formalization Scope:** This module and `Erdos1066/Lower5_19_Cert.lean` do **not** yet prove
-`g n ≥ ⌈5n/19⌉` as an end-to-end Lean 4 theorem; the full unconditional proof of
-`g(n) ≥ ⌈5n/19⌉` lives in `docs/PROOF_5_19.md` together with the outward-rounded interval
-certifier (`experiments/scripts/certify_5_19_intervals.py`) and standalone verifier
-(`experiments/scripts/verify_cert_5_19_standalone.py`). Here we formalize, completely
-`sorry`-free in Lean 4 / Mathlib, the exact algebraic and real-analytic computational cores of
-the following lemmas from `docs/PROOF_5_19.md`:
+**Formalization Scope:** This module formalizes, completely `sorry`-free in Lean 4 / Mathlib,
+the exact algebraic and real-analytic computational cores of the lemmas below from `docs/PROOF_5_19.md`.
+Together with the remaining Layer-1 and Layer-2 modules (`Lower5_19_CirclePack`, `Lower5_19_Cert`,
+`Lower5_19_Soundness`, `Lower5_19_Intervals`, Pillars I–III), these feed into the complete end-to-end
+Lean 4 theorem `Erdos1066.lower_5_19 : ∀ n, (5 * n + 18) / 19 ≤ g n` in `Erdos1066/Lower5_19_Main.lean`
+(zero `sorry`, zero `native_decide`, standard kernel axioms only):
 1. **Lemma 2.1 & Corollary 2.2:** Exact `ℕ`-arithmetic deletion/contradiction inequality,
    equality-forcing principle, and `|N(S)| ≥ 3|S|` expansion for `1 ≤ |S| ≤ 5`.
 2. **Lemma A.2 (Directed 3-Edge Angle-Sum):** Exact identity
