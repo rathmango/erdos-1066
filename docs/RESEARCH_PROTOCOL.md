@@ -19,7 +19,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_031569658cdb` *(root `ctx_c6a45ef6537b`, prev `ctx_34c5d4b06cd6`)* | active (`--keep-open`) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`)* | English | `ctx_5c0359b04f13` *(root `ctx_27f4d1b4f0c6`)* | kept open *(third-party quota cooldown until ~04:35 KST after completing Gate 1)* |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_d9b1d6992bf3` *(root `ctx_d1ed64466a60`, prev `ctx_602d2f636826`)* | active (`--keep-open`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_ad537f8e3215` *(root `ctx_d1ed64466a60`, prev `ctx_d9b1d6992bf3`)* | active (`--keep-open`) |
 
 ## 3. Debate & Verification Logs
 
