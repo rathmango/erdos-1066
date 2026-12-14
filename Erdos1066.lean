@@ -24,3 +24,4 @@ public import Erdos1066.Lower5_19_Invariant
 public import Erdos1066.Lower5_19_Preservation
 public import Erdos1066.Lower5_19_Steps
 public import Erdos1066.Lower5_19_Main
+public import Erdos1066.Lower19_72_Main

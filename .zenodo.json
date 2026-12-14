@@ -1,0 +1,32 @@
+{
+  "creators": [
+    {
+      "affiliation": "Independent Researcher, South Korea",
+      "name": "Jeong, Mingyu",
+      "orcid": "0009-0004-7781-2004"
+    }
+  ],
+  "description": "Unconditional, end-to-end pure-kernel Lean 4 (v4.35.0 + Mathlib) formalization of g(n) >= ceil(19n/72) for Erdos Problem #1066: every finite set of n points in R^2 with pairwise Euclidean distances >= 1 has a unit-distance (penny) graph independent set of size at least ceil(19n/72). Proved directly on Erdos1066.g and Erdos1066.UnitDistancePlaneGraph (matching google-deepmind/formal-conjectures 1066.lean) with zero sorry outside Challenge.lean, zero native_decide, and standard Lean kernel axioms [propext, Classical.choice, Quot.sound] only.",
+  "keywords": [
+    "erdos-problems",
+    "erdos-1066",
+    "penny-graphs",
+    "unit-distance-graphs",
+    "independence-number",
+    "lean4",
+    "formal-verification"
+  ],
+  "license": "Apache-2.0",
+  "publication_date": "2026-12-14",
+  "publication_type": "technicalnote",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/rathmango/erdos-1066",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "title": "End-to-End Lean 4 Formalization of g(n) >= ceil(19n/72) for Erdos Problem #1066",
+  "upload_type": "publication",
+  "version": "6.0.0"
+}

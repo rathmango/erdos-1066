@@ -2,9 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Erdos1066.lower_5_19",
-    "Erdos1066.lower_5_19_mul",
-    "Erdos1066.lower_5_19_real"
+    "Erdos1066.lower_19_72",
+    "Erdos1066.lower_19_72_mul",
+    "Erdos1066.lower_19_72_real"
   ],
   "definition_names": [],
   "permitted_axioms": [

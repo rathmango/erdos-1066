@@ -7,10 +7,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 @[expose] public section
 
 /-!
-# Erdős Problem #1066: Lower Bound `g(n) ≥ ⌈5n / 19⌉`
+# Erdős Problem #1066: Lower Bound `g(n) ≥ ⌈19n / 72⌉`
 
 This file is the minimal, human-auditable Palomar Challenge statement for our unconditional
-`5 / 19` lower bound on the independence number of penny (unit-distance) graphs in `ℝ²`
+`19 / 72` lower bound on the independence number of penny (unit-distance) graphs in `ℝ²`
 (Erdős Problem #1066, [erdosproblems.com/1066](https://www.erdosproblems.com/1066)).
 
 It imports only three Mathlib modules and reproduces verbatim the core definitions
@@ -26,12 +26,12 @@ Let `g n` be the largest integer `m` such that every such `n`-point penny graph 
 independence number at least `m`.
 
 We prove unconditionally for every natural number `n : ℕ`:
-- `Erdos1066.lower_5_19`:      `(5 * n + 18) / 19 ≤ g n` (i.e., `⌈5n / 19⌉ ≤ g n`)
-- `Erdos1066.lower_5_19_mul`:  `5 * n ≤ 19 * g n`
-- `Erdos1066.lower_5_19_real`: `(5 : ℝ) * (n : ℝ) / 19 ≤ (g n : ℝ)`
+- `Erdos1066.lower_19_72`:      `(19 * n + 71) / 72 ≤ g n` (i.e., `⌈19n / 72⌉ ≤ g n`)
+- `Erdos1066.lower_19_72_mul`:  `19 * n ≤ 72 * g n`
+- `Erdos1066.lower_19_72_real`: `(19 : ℝ) * (n : ℝ) / 72 ≤ (g n : ℝ)`
 
 This improves Pollack's `n / 4` (1985), Csizmadia's `9n / 35` (1998), Swanepoel's `8n / 31`
-(2002), and recent unpublished `7n / 27` and `6n / 23` bounds.
+(2002), recent unpublished `7n / 27` and `6n / 23` bounds, and our companion `5n / 19` bound.
 -/
 
 open SimpleGraph
@@ -55,18 +55,18 @@ noncomputable def g (n : ℕ) : ℕ :=
     (X : Set Plane).Pairwise (fun x y ↦ 1 ≤ dist x y) →
       m ≤ (UnitDistancePlaneGraph (X : Set Plane)).indepNum}
 
-/-- **Main Theorem (Erdős Problem #1066 — `5 / 19` Lower Bound):**
+/-- **Main Theorem (Erdős Problem #1066 — `19 / 72` Lower Bound):**
 Every set of `n` points in `ℝ²` with pairwise distances `≥ 1` has unit-distance graph
-independence number at least `⌈5n / 19⌉`, i.e. `(5 * n + 18) / 19 ≤ g n`. -/
-theorem lower_5_19 (n : ℕ) : (5 * n + 18) / 19 ≤ g n := by
+independence number at least `⌈19n / 72⌉`, i.e. `(19 * n + 71) / 72 ≤ g n`. -/
+theorem lower_19_72 (n : ℕ) : (19 * n + 71) / 72 ≤ g n := by
   sorry
 
-/-- Multiplicative form of the `5 / 19` lower bound: `5 * n ≤ 19 * g n`. -/
-theorem lower_5_19_mul (n : ℕ) : 5 * n ≤ 19 * g n := by
+/-- Multiplicative form of the `19 / 72` lower bound: `19 * n ≤ 72 * g n`. -/
+theorem lower_19_72_mul (n : ℕ) : 19 * n ≤ 72 * g n := by
   sorry
 
-/-- Real-valued form of the `5 / 19` lower bound: `(5 : ℝ) * n / 19 ≤ g n`. -/
-theorem lower_5_19_real (n : ℕ) : (5 : ℝ) * (n : ℝ) / 19 ≤ (g n : ℝ) := by
+/-- Real-valued form of the `19 / 72` lower bound: `(19 : ℝ) * n / 72 ≤ g n`. -/
+theorem lower_19_72_real (n : ℕ) : (19 : ℝ) * (n : ℝ) / 72 ≤ (g n : ℝ) := by
   sorry
 
 end Erdos1066
